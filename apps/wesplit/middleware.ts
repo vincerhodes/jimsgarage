@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { verifySessionToken } from '@/lib/session';
 
 const VALID_USERS = new Set(['mark', 'bec', 'jim', 'stan', 'prajna']);
 
-export function middleware(request: NextRequest) {
+export async function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
 
   if (
@@ -13,9 +14,9 @@ export function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  const session = request.cookies.get('wesplit_session')?.value;
+  const username = await verifySessionToken(request.cookies.get('wesplit_session')?.value);
 
-  if (!session || !VALID_USERS.has(session)) {
+  if (!username || !VALID_USERS.has(username)) {
     return NextResponse.redirect(new URL('/login', request.url));
   }
 

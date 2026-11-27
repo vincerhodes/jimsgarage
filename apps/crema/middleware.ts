@@ -3,7 +3,12 @@ import { AUTH_COOKIE, expectedToken } from "@/lib/auth";
 
 export async function middleware(request: NextRequest) {
   const expected = await expectedToken();
-  if (!expected) return NextResponse.next(); // gate disabled (local dev)
+  if (!expected) {
+    if (process.env.NODE_ENV === "production") {
+      return NextResponse.json({ error: "authentication_not_configured" }, { status: 503 });
+    }
+    return NextResponse.next();
+  }
 
   const path = request.nextUrl.pathname;
 

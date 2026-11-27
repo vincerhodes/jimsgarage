@@ -1,9 +1,10 @@
 'use server';
 
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
-import { verifyAppPassword, getCurrentUser } from '@/lib/auth';
+import { checkLoginRateLimit, verifyAppPassword, getCurrentUser, isValidUser } from '@/lib/auth';
+import { createSessionToken, SESSION_MAX_AGE_SECONDS } from '@/lib/session';
 import { prisma } from '@/lib/db';
 
 function parseDateInput(dateInput: string): Date {
@@ -43,15 +44,27 @@ export async function loginAction(_prevState: unknown, formData: FormData) {
     return { error: 'Please fill in all fields' };
   }
 
-  if (!verifyAppPassword(password)) {
+  const requestHeaders = await headers();
+  const ip = requestHeaders.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
+  if (!checkLoginRateLimit(ip)) {
+    return { error: 'Too many login attempts, please try again later' };
+  }
+
+  if (!isValidUser(username) || !verifyAppPassword(password)) {
     return { error: 'Wrong entry password, please try again' };
   }
 
+  const token = await createSessionToken(username);
+  if (!token) {
+    return { error: 'Login is not configured' };
+  }
+
   const cookieStore = await cookies();
-  cookieStore.set('wesplit_session', username, {
+  cookieStore.set('wesplit_session', token, {
     httpOnly: true,
     sameSite: 'lax',
-    maxAge: 60 * 60 * 24 * 14,
+    secure: process.env.NODE_ENV === 'production',
+    maxAge: SESSION_MAX_AGE_SECONDS,
     path: '/',
   });
 

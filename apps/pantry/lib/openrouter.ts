@@ -71,6 +71,7 @@ export async function callOpenRouter(model: string, userPrompt: string): Promise
         { role: "user", content: userPrompt },
       ],
       response_format: { type: "json_object" },
+      max_tokens: 1500,
     }),
   });
 

@@ -7,8 +7,16 @@ export default async function LoginPage({
   searchParams: Promise<{ next?: string }>;
 }) {
   const { next } = await searchParams;
-  // Only allow same-site relative paths (no protocol-relative open redirects).
-  const safeNext = next && next.startsWith("/") && !next.startsWith("//") ? next : "/";
+  let safeNext = "/";
+  if (next && next.startsWith("/") && !next.includes("\\") && !/[\u0000-\u001f\u007f]/.test(next)) {
+    try {
+      if (new URL(next, "https://app.local").origin === "https://app.local") {
+        safeNext = next;
+      }
+    } catch {
+      safeNext = "/";
+    }
+  }
 
   return (
     <main className="mx-auto max-w-md p-4 sm:p-8">

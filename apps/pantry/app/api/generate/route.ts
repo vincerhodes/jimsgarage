@@ -7,18 +7,20 @@ import { buildUserPrompt, callOpenRouter } from "@/lib/openrouter";
 import { rateLimit } from "@/lib/rate-limit";
 
 const GENERATE_LIMIT = 10;
-const GENERATE_WINDOW_MS = 60 * 60 * 1000; // 1 hour
+const GENERATE_WINDOW_MS = 60 * 60 * 1000;
+const DAILY_GENERATE_LIMIT = 20;
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 const generateBodySchema = z
   .object({
-    model: z.string().optional(),
+    model: z.string().max(200).optional(),
     mode: z.enum(["ingredients", "idea"]).default("ingredients"),
-    idea: z.string().trim().min(3).optional(),
-    ingredients: z.string().trim().min(1).optional(),
-    cuisine: z.string().trim().optional(),
-    maxTime: z.number().int().positive().optional(),
-    servings: z.number().int().positive().optional(),
-    freeText: z.string().trim().optional(),
+    idea: z.string().trim().min(3).max(500).optional(),
+    ingredients: z.string().trim().min(1).max(2000).optional(),
+    cuisine: z.string().trim().max(100).optional(),
+    maxTime: z.number().int().positive().max(600).optional(),
+    servings: z.number().int().positive().max(50).optional(),
+    freeText: z.string().trim().max(1000).optional(),
   })
   .superRefine((val, ctx) => {
     if (val.mode === "idea" && !val.idea) {
@@ -30,14 +32,9 @@ const generateBodySchema = z
   });
 
 export async function POST(request: Request) {
-  if (!(await getSessionUser())) {
+  const user = await getSessionUser();
+  if (!user) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-  }
-
-  const ip =
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
-  if (!rateLimit(`generate:${ip}`, GENERATE_LIMIT, GENERATE_WINDOW_MS)) {
-    return NextResponse.json({ error: "rate_limited" }, { status: 429 });
   }
 
   let rawBody: unknown;
@@ -59,6 +56,14 @@ export async function POST(request: Request) {
   const model = body.model ?? defaultModel();
   if (!isAllowedModel(model)) {
     return NextResponse.json({ error: "unknown_model", model }, { status: 400 });
+  }
+
+  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  if (
+    !rateLimit(`generate:ip:${ip}`, GENERATE_LIMIT, GENERATE_WINDOW_MS) ||
+    !rateLimit(`generate:user:${user.id}`, DAILY_GENERATE_LIMIT, DAY_MS)
+  ) {
+    return NextResponse.json({ error: "rate_limited" }, { status: 429 });
   }
 
   let raw: unknown;
