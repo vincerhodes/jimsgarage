@@ -2,7 +2,7 @@ import type * as THREE from "three";
 
 export type BuildingId = "nordy" | "sam" | "jim" | "matt";
 export type StationId =
-  | "predictr" | "plannr" | "crema" | "pantry" | "chinahols"
+  | "predictr" | "decompgames" | "plannr" | "crema" | "pantry" | "chinahols"
   | "preppr" | "book-adventure" | "rocketsfc"
   | "browzr" | "kickoff-hq" | "rovr" | "preparingforai" | "rightcourtsc"
   | "matt-preparingforai" | "matt-descartwright" | "matt-germanya" | "matt-digitaldetox"

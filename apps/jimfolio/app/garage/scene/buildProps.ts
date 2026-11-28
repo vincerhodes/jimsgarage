@@ -1724,8 +1724,39 @@ function buildPlaque(station: GarageStation, ownedTextures: Set<THREE.CanvasText
   return built;
 }
 
+function buildDecompgames(station: GarageStation, ownedTextures: Set<THREE.CanvasTexture>, workshop?: WorkshopTextures): BuiltStation {
+  const shell = stationShell(station, [0.95, 1.0, 0.95], [0, 0.44, 0], 0.56, 0.85);
+  const { group } = shell;
+  const chassis = material({ color: 0x161426, metalness: 0.45, roughness: 0.42 });
+  const trim = brushed(workshop, 0x3b3556, 0.35, 0.72);
+  const screenTex = canvasTexture(512, 384, ownedTextures, (ctx) => {
+    ctx.fillStyle = "#0b0d12"; ctx.fillRect(0, 0, 512, 384);
+    ctx.strokeStyle = "rgba(168,85,247,0.28)";
+    for (let y = 0; y < 384; y += 8) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(512, y); ctx.stroke(); }
+    ctx.fillStyle = "#a855f7"; ctx.font = "700 34px monospace"; ctx.fillText("DECOMPGAMES", 38, 84);
+    ctx.fillStyle = "#22d3ee"; ctx.font = "600 22px monospace"; ctx.fillText("5,000+ RECOMPS · AI WAVE", 38, 128);
+    ctx.fillStyle = "#34d399"; ctx.fillRect(38, 165, 360, 14);
+    ctx.fillStyle = "#f59e0b"; ctx.fillRect(38, 200, 290, 14);
+    ctx.fillStyle = "#c084fc"; ctx.fillRect(38, 235, 420, 14);
+    ctx.fillStyle = "#94a3b8"; ctx.font = "500 20px monospace"; ctx.fillText("RUST + FTS5 + /MCP LIVE", 38, 320);
+  });
+  group.add(beveledBox(0.54, 0.46, 0.42, 0.035, chassis, 0, 0.25, -0.08));
+  group.add(box(0.46, 0.34, 0.02, trim, 0, 0.28, 0.135));
+  const crt = registerKey(shell, material({ map: screenTex, emissive: 0x7c3aed, emissiveMap: screenTex, emissiveIntensity: 0.9, roughness: 0.22 }), 0.9, 0.45);
+  group.add(plane(0.42, 0.3, crt, 0, 0.28, 0.148));
+  group.add(beveledBox(0.44, 0.06, 0.2, 0.015, chassis, 0, 0.04, 0.24));
+  group.add(cylinder(0.012, 0.012, 0.075, trim, -0.12, 0.1, 0.24));
+  const ball = registerKey(shell, material({ color: 0xa855f7, emissive: 0xa855f7, emissiveIntensity: 1.1 }), 1.1, 0.5);
+  group.add(sphere(0.026, ball, -0.12, 0.145, 0.24));
+  [0x22d3ee, 0x34d399, 0xf59e0b].forEach((col, i) => {
+    group.add(box(0.09, 0.11, 0.022, material({ color: col, roughness: 0.45 }), 0.34, 0.06, -0.12 + i * 0.08));
+  });
+  return shell;
+}
+
 const builders: Record<BenchStationId, (station: GarageStation, textures: Set<THREE.CanvasTexture>, workshop?: WorkshopTextures) => BuiltStation> = {
   predictr: buildPredictr,
+  decompgames: buildDecompgames,
   plannr: buildPlannr,
   crema: buildCrema,
   pantry: buildPantry,

@@ -66,6 +66,7 @@ const QUICK_DOCK: {
 } = {
   experiment: [
     { id: 'predictr', name: 'Predictr' },
+    { id: 'decompgames', name: 'DecompGames' },
     { id: 'plannr', name: 'Plannr' },
     { id: 'crema', name: 'Crema' },
     { id: 'pantry', name: 'Pantry' },
