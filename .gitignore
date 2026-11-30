@@ -1,49 +1,14 @@
-# Dependencies
-node_modules/
-.pnpm-store/
+# Rust
+/target/
 
-# Build outputs
-.next/
-.turbo/
-dist/
-build/
-out/
+# Static build outputs & minimal jimfolio bundler deps
+apps/jimfolio/dist/
+apps/jimfolio/node_modules/
+apps/chinahols/site/
 
-# Generated Prisma clients (per-app, apps/*/generated/)
-generated/
-
-# Environment files
+# Env & local scratch
 .env
-.env*.local
-
-# Database
-*.db
-*.db-journal
-
-# IDE
-.vscode/
-.idea/
-*.swp
-*.swo
-
-# OS
+.env.*
+!.env.example
 .DS_Store
-Thumbs.db
-
-# Logs
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-
-# TypeScript incremental build info
-*.tsbuildinfo
-
-# Testing
-coverage/
-
-# Planning folder (contains large audio files)
-planning/
-
-# Local Herdr orchestration scratch
 .herdr/

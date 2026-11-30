@@ -1,0 +1,22 @@
+FROM rust:1-slim-bookworm AS builder
+WORKDIR /build
+
+COPY Cargo.toml Cargo.lock ./
+COPY crates ./crates
+RUN cargo build --release --bin jimfolio-apps \
+    && strip target/release/jimfolio-apps \
+    && cp target/release/jimfolio-apps /usr/local/bin/jimfolio-apps
+
+FROM debian:bookworm-slim
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd --create-home --uid 10001 appuser \
+    && mkdir -p /app/data \
+    && chown -R appuser:appuser /app/data
+
+COPY --from=builder /usr/local/bin/jimfolio-apps /usr/local/bin/jimfolio-apps
+
+USER appuser
+EXPOSE 3005 3006 3007
+ENTRYPOINT ["/usr/local/bin/jimfolio-apps"]

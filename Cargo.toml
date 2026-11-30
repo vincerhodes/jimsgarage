@@ -1,0 +1,34 @@
+[workspace]
+members = [
+    "crates/shared",
+    "crates/crema",
+    "crates/pantry",
+    "crates/wesplit",
+    "crates/server",
+]
+resolver = "2"
+
+[workspace.package]
+edition = "2021"
+
+[workspace.dependencies]
+axum = { version = "0.8", features = ["macros"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "signal", "time"] }
+tower = "0.5"
+rusqlite = { version = "0.32", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+chrono = { version = "0.4", features = ["serde"] }
+scrypt = "0.11"
+sha2 = "0.10"
+hmac = "0.12"
+subtle = "2"
+hex = "0.4"
+rand = "0.8"
+base64 = "0.22"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+anyhow = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+shared = { path = "crates/shared" }
+tempfile = "3"

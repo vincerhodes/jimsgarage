@@ -1,0 +1,18 @@
+[package]
+name = "jimfolio-apps"
+version = "0.1.0"
+edition.workspace = true
+
+[[bin]]
+name = "jimfolio-apps"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+axum.workspace = true
+crema = { path = "../crema" }
+pantry = { path = "../pantry" }
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+wesplit = { path = "../wesplit" }
