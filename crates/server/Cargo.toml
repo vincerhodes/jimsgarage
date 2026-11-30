@@ -1,10 +1,10 @@
 [package]
-name = "jimfolio-apps"
+name = "jimsgarage-apps"
 version = "0.1.0"
 edition.workspace = true
 
 [[bin]]
-name = "jimfolio-apps"
+name = "jimsgarage-apps"
 path = "src/main.rs"
 
 [dependencies]

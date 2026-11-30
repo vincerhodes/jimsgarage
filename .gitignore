@@ -1,9 +1,9 @@
 # Rust
 /target/
 
-# Static build outputs & minimal jimfolio bundler deps
-apps/jimfolio/dist/
-apps/jimfolio/node_modules/
+# Static build outputs & minimal jimsgarage bundler deps
+apps/jimsgarage/dist/
+apps/jimsgarage/node_modules/
 apps/chinahols/site/
 
 # Env & local scratch

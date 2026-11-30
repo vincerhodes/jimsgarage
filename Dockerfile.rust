@@ -3,9 +3,9 @@ WORKDIR /build
 
 COPY Cargo.toml Cargo.lock ./
 COPY crates ./crates
-RUN cargo build --release --bin jimfolio-apps \
-    && strip target/release/jimfolio-apps \
-    && cp target/release/jimfolio-apps /usr/local/bin/jimfolio-apps
+RUN cargo build --release --bin jimsgarage-apps \
+    && strip target/release/jimsgarage-apps \
+    && cp target/release/jimsgarage-apps /usr/local/bin/jimsgarage-apps
 
 FROM debian:bookworm-slim
 RUN apt-get update \
@@ -15,8 +15,8 @@ RUN apt-get update \
     && mkdir -p /app/data \
     && chown -R appuser:appuser /app/data
 
-COPY --from=builder /usr/local/bin/jimfolio-apps /usr/local/bin/jimfolio-apps
+COPY --from=builder /usr/local/bin/jimsgarage-apps /usr/local/bin/jimsgarage-apps
 
 USER appuser
 EXPOSE 3005 3006 3007
-ENTRYPOINT ["/usr/local/bin/jimfolio-apps"]
+ENTRYPOINT ["/usr/local/bin/jimsgarage-apps"]

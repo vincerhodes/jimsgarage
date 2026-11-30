@@ -40,7 +40,7 @@ import { createGarageHUD } from "./ui/hud";
 
 declare global {
   interface Window {
-    __jimfolioWake?: () => void;
+    __jimsgarageWake?: () => void;
   }
 }
 
@@ -149,7 +149,7 @@ const markActive = () => {
   lastActivityAt = performance.now();
   renderDirty = true;
 };
-window.__jimfolioWake = markActive;
+window.__jimsgarageWake = markActive;
 
 const container = el("div", "garage-container");
 app.append(container);

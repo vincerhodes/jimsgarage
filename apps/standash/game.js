@@ -280,7 +280,7 @@ function tickParticles(dt) {
 
 // ─── Input ───────────────────────────────────────────────────────────────────
 function onDown(cx, cy) {
-  // ← jimfolio button (menu, dead, complete)
+  // ← jimsgarage button (menu, dead, complete)
   if (backBtn && cx >= backBtn.x && cx <= backBtn.x + backBtn.w
                && cy >= backBtn.y && cy <= backBtn.y + backBtn.h) {
     window.location.href = 'https://jimsgarage.dev';
@@ -817,7 +817,7 @@ function drawOverlay(title, sub, prompt) {
   ctx.fillText(prompt, LW * 0.5, LH * 0.66);
   ctx.globalAlpha = 1;
 
-  // Back to jimfolio
+  // Back to jimsgarage
   const bkW = TILE * 3.4, bkH = TILE * 0.6;
   const bkX = (LW - bkW) * 0.5, bkY = LH * 0.76;
   backBtn = { x: bkX, y: bkY, w: bkW, h: bkH };
