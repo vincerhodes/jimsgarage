@@ -12,3 +12,4 @@ apps/chinahols/site/
 !.env.example
 .DS_Store
 .herdr/
+*.tsbuildinfo
