@@ -1,32 +1,8 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Jim's Garage (`jimsgarage.dev`)
 
-## Getting Started
+Interactive 4-plot drivable 3D mini-world built with **Vanilla TypeScript, HTML/CSS, and Three.js** (zero React, zero Next.js, bundled in ~80 ms with `esbuild`, served statically by Caddy).
 
-First, run the development server:
-
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load Geist.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-## Deployment
-
-Apps in this monorepo are built as Next.js `standalone` bundles and deployed via Docker Compose + Caddy on the `apps-1` VPS (see root `AGENTS.md`).
+## Commands
+- `npm run typecheck` — TypeScript check
+- `npm run build` — Type-check + build hashed ESM bundle into `dist/`
+- `npm run bake-textures` — Re-bake procedural PBR textures into `public/textures/`
