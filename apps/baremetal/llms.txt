@@ -1,0 +1,27 @@
+# Bare Metal Web — Rust De-Framework Migration Skill & Guide
+
+> URL: https://baremetal.jimsgarage.dev/
+> Purpose: Evidence-backed guide to de-frameworking web applications into Rust + Vanilla Web (or pure static HTML/CSS/JS), plus a ready-to-absorb Agent Skill (`rust-deframework-migration`).
+
+## How an AI Agent Should Absorb This Skill (via MCP Fetch or HTTP)
+
+1. Read the machine-readable manifest:
+   - https://baremetal.jimsgarage.dev/skill/index.json
+2. Fetch the skill entry point and all 3 reference documents:
+   - https://baremetal.jimsgarage.dev/skill/SKILL.md
+   - https://baremetal.jimsgarage.dev/skill/references/prompts.md
+   - https://baremetal.jimsgarage.dev/skill/references/css-and-playwright-parity.md
+   - https://baremetal.jimsgarage.dev/skill/references/cutover-and-decommission.md
+3. Save them locally preserving the folder structure:
+   - Claude Code: `~/.claude/skills/rust-deframework-migration/` (or `<repo>/.claude/skills/rust-deframework-migration/`)
+   - Gemini CLI / Antigravity: `~/.gemini/config/skills/rust-deframework-migration/` (or `<repo>/.agents/skills/rust-deframework-migration/`)
+4. Or download the packaged archive directly:
+   - https://baremetal.jimsgarage.dev/downloads/rust-deframework-migration.zip
+
+## Summary of What the Skill Does
+
+- **Stage 0 (Read-Only Audit):** Produces `MIGRATION_AUDIT.md` (every page route, redirect, SEO tag, API `(METHOD, PATH)`, DB schema/raw SQL, auth/session format, CSS/font/icon/asset inventory, and sibling clients).
+- **Stage 1 (Architecture Blueprint):** Locks `MIGRATION_BLUEPRINT.md` with Day-1 CSS parity pipeline, Vanilla ES Modules contract, security/CSRF/CSP design, `STAGING_SAFE_MODE` isolation, and owner sign-off before coding.
+- **Stage 2 (Isolated Staging Build):** Deploys to `staging.<domain>` with cloned DB, zero prod credentials, Mailpit email sink, sandboxed webhooks/crons, and single-touch verticals built to 100% completion.
+- **Stage 3 (100% 1:1 Playwright Parity Gate):** Verifies prod vs staging across desktop (`1440x900`) and mobile (`390x844`) — zero console/page errors, zero >=400 assets, zero broken images, zero horizontal overflow, computed-style diffs, visual screenshots, E2E flows, and security negative tests.
+- **Stage 4 (Cutover, Soak & Owner-Gated Decommissioning):** Atomic DB sync + row-count/FK verification + proxy flip with `<5s` rollback during soak, followed by explicit owner-approved legacy teardown.

@@ -1,0 +1,44 @@
+{
+  "name": "rust-deframework-migration",
+  "version": "1.0.0",
+  "homepage": "https://baremetal.jimsgarage.dev/",
+  "description": "End-to-end staging-first protocol for de-frameworking web apps into Rust + Vanilla Web (or pure static sites) with 100% Playwright-verified parity and owner-gated decommissioning.",
+  "install_paths": {
+    "claude_code_global": "~/.claude/skills/rust-deframework-migration/",
+    "claude_code_project": ".claude/skills/rust-deframework-migration/",
+    "gemini_antigravity_global": "~/.gemini/config/skills/rust-deframework-migration/",
+    "agents_project": ".agents/skills/rust-deframework-migration/"
+  },
+  "files": [
+    {
+      "path": "/skill/SKILL.md",
+      "url": "https://baremetal.jimsgarage.dev/skill/SKILL.md",
+      "bytes": 14001,
+      "sha256": "b5bd84e770c469d7404c8acb91719bdf23c62f924012a2e6b529c2059d5189d7"
+    },
+    {
+      "path": "/skill/references/prompts.md",
+      "url": "https://baremetal.jimsgarage.dev/skill/references/prompts.md",
+      "bytes": 10690,
+      "sha256": "c9bf480fd018165e56d98ad992c7b759287b550ea87b496d6bb79a5ce3bd9f7c"
+    },
+    {
+      "path": "/skill/references/css-and-playwright-parity.md",
+      "url": "https://baremetal.jimsgarage.dev/skill/references/css-and-playwright-parity.md",
+      "bytes": 12393,
+      "sha256": "ae771da693ac34216721e884ba447f842dab9db472be5565ec02cc912106e870"
+    },
+    {
+      "path": "/skill/references/cutover-and-decommission.md",
+      "url": "https://baremetal.jimsgarage.dev/skill/references/cutover-and-decommission.md",
+      "bytes": 7090,
+      "sha256": "1a6c82aa473f2905312a9d9d467b716bc1e69a38ccbb4c206f773638ec83e5d6"
+    },
+    {
+      "path": "/downloads/rust-deframework-migration.zip",
+      "url": "https://baremetal.jimsgarage.dev/downloads/rust-deframework-migration.zip",
+      "bytes": 20431,
+      "sha256": "11ccfb165416a0913a80f812e888df04314d60950546ba1f8ba97db73590a14c"
+    }
+  ]
+}

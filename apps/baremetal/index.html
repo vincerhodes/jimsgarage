@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bare Metal Web — Why Builders Are De-Frameworking into Rust + Vanilla Web</title>
+<meta name="description" content="An honest, evidence-backed field guide to de-frameworking web apps into Rust + Vanilla Web: real RAM numbers, CVE analysis, AI agent ergonomics, pros & cons, and a free Agent Skill.">
+<meta property="og:title" content="Bare Metal Web — The Rust De-Frameworking Field Guide">
+<meta property="og:description" content="1.78 MiB for three dynamic apps. 0 MB for static sites. Real numbers, real CVEs, honest trade-offs.">
+<meta property="og:type" content="article">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/styles.css">
+<script>try{var t=localStorage.getItem('bm-theme');if(t!=='light'&&t!=='dark'){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.dataset.theme=t;}catch(e){}</script>
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#overview">Skip to content</a>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="header-left">
+      <a class="brand" href="/">baremetal<span class="brand-dim">.jimsgarage.dev</span></a>
+      <a class="back-link" href="https://jimsgarage.dev">&larr; jimsgarage.dev</a>
+    </div>
+    <div class="header-actions">
+      <button id="footprint-btn" class="ram-pill" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="footprint-popover">
+        <span class="ram-dot" aria-hidden="true"></span>0 MB Server RAM
+      </button>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle light and dark theme">
+        <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+      <button id="menu-btn" class="icon-btn menu-btn" type="button" aria-label="Open chapter menu" aria-expanded="false" aria-controls="mobile-drawer">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="progress-track" aria-hidden="true"><div id="progress-bar" class="progress-bar"></div></div>
+</header>
+
+<div id="footprint-popover" class="footprint-popover" role="dialog" aria-modal="false" aria-labelledby="footprint-title" hidden>
+  <div class="footprint-head">
+    <h2 id="footprint-title">Live Page Footprint</h2>
+    <button id="footprint-close" class="icon-btn" type="button" aria-label="Close footprint popover">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <p class="footprint-sub">Measured right now in your browser via <code>PerformanceResourceTiming</code> — not a marketing claim.</p>
+  <dl class="footprint-stats">
+    <div><dt>This page transferred</dt><dd id="fp-transfer">—</dd></div>
+    <div><dt>Framework JS (React/Vue/Next)</dt><dd>0 KB</dd></div>
+    <div><dt>npm packages on this page</dt><dd>0</dd></div>
+    <div><dt>Server RAM for this site</dt><dd>0 MB <span class="fp-note">(Caddy <code>file_server</code>)</span></dd></div>
+  </dl>
+  <div id="fp-resources" class="fp-resources"></div>
+  <p class="footprint-note">Static files served straight off disk by Caddy. No Node process, no container, no app server — so this page costs <strong>zero</strong> dedicated server RAM.</p>
+</div>
+
+<div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+<nav id="mobile-drawer" class="mobile-drawer" aria-label="Chapters" hidden>
+  <div class="drawer-head">
+    <span class="drawer-title">Chapters</span>
+    <button id="drawer-close" class="icon-btn" type="button" aria-label="Close chapter menu">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <ul class="drawer-list">
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#comparator">Stack Comparator</a></li>
+    <li><a href="#case-study">Live Case Study</a></li>
+    <li><a href="#pros-cons">Pros &amp; Cons</a></li>
+    <li><a href="#scorecard">Decision Scorecard</a></li>
+    <li><a href="#how-it-works">How Migration Works</a></li>
+    <li><a href="#agent-kit">Agent Kit &amp; Downloads</a></li>
+  </ul>
+</nav>
+
+<div class="layout">
+  <nav class="toc" aria-label="Chapters">
+    <span class="toc-title">Chapters</span>
+    <ul class="toc-list">
+      <li><a href="#overview" class="toc-link">Overview</a></li>
+      <li><a href="#comparator" class="toc-link">Stack Comparator</a></li>
+      <li><a href="#case-study" class="toc-link">Live Case Study</a></li>
+      <li><a href="#pros-cons" class="toc-link">Pros &amp; Cons</a></li>
+      <li><a href="#scorecard" class="toc-link">Decision Scorecard</a></li>
+      <li><a href="#how-it-works" class="toc-link">How Migration Works</a></li>
+      <li><a href="#agent-kit" class="toc-link">Agent Kit &amp; Downloads</a></li>
+    </ul>
+  </nav>
+
+  <main class="content">
+
+    <section id="overview" class="chapter">
+      <p class="eyebrow">An honest field guide &middot; 2025&ndash;2026</p>
+      <h1>Why builders are ripping frameworks out of their web apps — and what they do instead</h1>
+      <p class="lede">Across indie hackers, solo founders, and small engineering teams, a quiet reverse-migration is underway: away from Next.js, React, Node, and Python framework stacks — and toward <strong>Rust + Vanilla Web</strong> (or pure static HTML/CSS/JS). This guide explains why, with real numbers from a production server, real CVEs, and — just as importantly — where the hype stops and the trade-offs begin.</p>
+      <p>The short version: modern frameworks solved real problems in 2016. But browsers grew up, and in 2025&ndash;2026 the frameworks' costs — megabytes of hydration JavaScript, gigabytes of server RAM, thousand-package dependency trees, quarterly API churn, and a steady drumbeat of critical CVEs — now outweigh the benefits for a huge class of apps: content sites, CRUD tools, dashboards, and SaaS products that are not Figma. Meanwhile, AI coding agents have changed the math on "hand-written" code: an agent paired with the Rust compiler's deterministic diagnostics writes and verifies vanilla code faster than it can navigate forty layers of framework abstraction.</p>
+      <p>This site itself is the demo: it is a hand-built static page, served by Caddy's <code>file_server</code>, using <strong>0 MB</strong> of dedicated server RAM. Click the pill in the header to measure its real footprint in your browser, right now.</p>
+
+      <div class="metric-strip">
+        <div class="metric-card">
+          <span class="metric-value">1.78 MiB</span>
+          <span class="metric-label">Combined RAM of 3 dynamic Rust apps (<code>crema</code> + <code>pantry</code> + <code>wesplit</code>) running in one binary on the live <code>apps-1</code> VPS</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-value">0 MB</span>
+          <span class="metric-label">Dedicated app RAM for every static site on the server — including this one — served directly by Caddy <code>file_server</code></span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-value">8&times;&ndash;12&times;</span>
+          <span class="metric-label">Higher sustained RPS (and 15&times;&ndash;45&times; less RAM) for Axum + Vanilla vs Next.js/Node under load — with zero GC tail-latency spikes</span>
+        </div>
+      </div>
+
+      <div class="callout callout-note">
+        <strong>Who this is for:</strong> technical founders deciding what to build on next, and engineers (like Matt) who keep hearing "just rewrite it in Rust" and want the actual evidence — including the honest cons — before committing.
+      </div>
+    </section>
+
+    <section id="comparator" class="chapter">
+      <p class="eyebrow">Chapter 2</p>
+      <h2>The Stack Comparator</h2>
+      <p class="section-intro">Four dimensions, side by side: the framework stack most apps start with versus the bare-metal stack they increasingly end with. Every figure below comes from published benchmarks, real incident reports, or the production server measured in the next chapter.</p>
+
+      <div class="tab-bar" role="tablist" aria-label="Comparison dimensions">
+        <button class="cmp-tab active" role="tab" aria-selected="true" data-tab="perf" id="tab-perf" aria-controls="panel-perf">Performance &amp; RAM</button>
+        <button class="cmp-tab" role="tab" aria-selected="false" data-tab="bloat" id="tab-bloat" aria-controls="panel-bloat">Bloat &amp; Boilerplate</button>
+        <button class="cmp-tab" role="tab" aria-selected="false" data-tab="ai" id="tab-ai" aria-controls="panel-ai">AI Coding Agents</button>
+        <button class="cmp-tab" role="tab" aria-selected="false" data-tab="sec" id="tab-sec" aria-controls="panel-sec">Security &amp; CVEs</button>
+      </div>
+
+      <div class="cmp-panel" role="tabpanel" id="panel-perf" data-panel="perf" aria-labelledby="tab-perf">
+        <div class="compare-grid">
+          <article class="compare-card compare-old">
+            <h3>Next.js / React + Node</h3>
+            <ul class="fact-list">
+              <li><strong>~3.4k&ndash;15k RPS</strong> per instance under sustained load (TechEmpower-style benchmarks, SSR workloads).</li>
+              <li><strong>~245&ndash;315 ms+ p99</strong> latency once V8 garbage collection and SSR serialization kick in under load.</li>
+              <li><strong>~600 MB &ndash; 1.4 GB RAM</strong> per container under real traffic; a typical <code>next start</code> idles at 150&ndash;300 MB before serving a single request.</li>
+              <li><strong>150&ndash;500 KB+ client JS</strong> shipped for hydration — before your own code — even for pages that are 95% static text.</li>
+              <li>GC pauses produce <strong>tail-latency spikes</strong> exactly when traffic peaks.</li>
+            </ul>
+          </article>
+          <article class="compare-card compare-new">
+            <h3>Rust (Axum/Askama) + Vanilla Web</h3>
+            <ul class="fact-list">
+              <li><strong>~120k&ndash;150k+ RPS</strong> on a single small VPS for SSR/JSON workloads (Axum consistently tops TechEmpower plaintext/JSON rounds).</li>
+              <li><strong>~28 ms p99</strong> under the same sustained load — no GC, no pause-the-world events.</li>
+              <li><strong>~2&ndash;45 MB RAM</strong> per service; the live <code>apps-1</code> box runs 3 full apps in <strong>1.78 MiB</strong> (see next chapter).</li>
+              <li><strong>&lt;50 KB client JS</strong> — route-scoped ES modules loaded with <code>&lt;script type="module"&gt;</code>; many pages ship zero JS.</li>
+              <li>HTML arrives fully rendered from compile-time Askama templates — <strong>no hydration step exists</strong>.</li>
+            </ul>
+          </article>
+        </div>
+        <div class="bar-chart" aria-label="Requests per second comparison">
+          <p class="chart-title">Sustained requests/sec per instance (higher is better)</p>
+          <div class="bar-row"><span class="bar-label">Axum + Askama</span><div class="bar-track"><div class="bar bar-good" style="--w:100%"></div></div><span class="bar-value">~150k</span></div>
+          <div class="bar-row"><span class="bar-label">Next.js / Node SSR</span><div class="bar-track"><div class="bar bar-bad" style="--w:10%"></div></div><span class="bar-value">~15k</span></div>
+          <p class="chart-title">Idle + load RAM per app (lower is better)</p>
+          <div class="bar-row"><span class="bar-label">Rust binary (3 apps)</span><div class="bar-track"><div class="bar bar-good" style="--w:2%"></div></div><span class="bar-value">1.78 MiB</span></div>
+          <div class="bar-row"><span class="bar-label">Next.js container</span><div class="bar-track"><div class="bar bar-bad" style="--w:100%"></div></div><span class="bar-value">600 MB&ndash;1.4 GB</span></div>
+          <p class="chart-title">Client JS shipped to the browser (lower is better)</p>
+          <div class="bar-row"><span class="bar-label">Vanilla ES modules</span><div class="bar-track"><div class="bar bar-good" style="--w:8%"></div></div><span class="bar-value">&lt;50 KB</span></div>
+          <div class="bar-row"><span class="bar-label">React hydration bundle</span><div class="bar-track"><div class="bar bar-bad" style="--w:100%"></div></div><span class="bar-value">150&ndash;500 KB+</span></div>
+        </div>
+        <div class="callout callout-takeaway"><strong>Takeaway:</strong> the performance gap is not 20&ndash;30% — it is an order of magnitude in throughput and up to 45&times; in memory. On a $5&ndash;15 VPS, that difference decides how many products you can run at all.</div>
+      </div>
+
+      <div class="cmp-panel" role="tabpanel" id="panel-bloat" data-panel="bloat" aria-labelledby="tab-bloat" hidden>
+        <div class="compare-grid">
+          <article class="compare-card compare-old">
+            <h3>Next.js / React + Node</h3>
+            <ul class="fact-list">
+              <li><code>node_modules</code> with <strong>500&ndash;1,500+ transitive packages</strong> for a starter app — each one an audit, license, and supply-chain liability.</li>
+              <li>Config sprawl: Webpack/Turbopack, Babel, PostCSS, ESLint, <code>next.config.js</code>, tsconfig path magic — before any product code.</li>
+              <li>Runtime tax: hydration mismatch bugs, <code>'use client'</code> / <code>'use server'</code> boundary gymnastics, RSC caching semantics that change between minor versions.</li>
+              <li>ORM layer (Prisma/Drizzle) between you and your own SQL, plus codegen steps and drift tooling.</li>
+              <li>Docker images of <strong>300 MB &ndash; 1 GB+</strong> carrying a full Node runtime and dependency tree to run "a blog with a contact form".</li>
+            </ul>
+          </article>
+          <article class="compare-card compare-new">
+            <h3>Rust (Axum/Askama) + Vanilla Web</h3>
+            <ul class="fact-list">
+              <li><strong>One stripped static binary, ~10&ndash;25 MB</strong>, scratch/distroless image. Deploy = copy one file.</li>
+              <li>A <code>Cargo.toml</code> you can read in one screen; <code>Cargo.lock</code> pins everything deterministically.</li>
+              <li>The platform is the framework: native <code>fetch</code>, <code>&lt;dialog&gt;</code>, CSS Grid &amp; Container Queries, ES Modules, View Transitions — all shipped by browsers, maintained by browser vendors, free forever.</li>
+              <li>SQL lives in <code>sqlx</code> queries you can read; templates are compile-time Askama — no virtual DOM, no diffing, no hydration contract to violate.</li>
+              <li>Static-only projects need <strong>no app server at all</strong> — Caddy serves files from disk.</li>
+            </ul>
+          </article>
+        </div>
+        <div class="bar-chart" aria-label="Dependency and image size comparison">
+          <p class="chart-title">Transitive dependencies in a typical starter (lower is better)</p>
+          <div class="bar-row"><span class="bar-label">Rust (axum+askama+sqlx)</span><div class="bar-track"><div class="bar bar-good" style="--w:12%"></div></div><span class="bar-value">~140 crates</span></div>
+          <div class="bar-row"><span class="bar-label">Next.js starter</span><div class="bar-track"><div class="bar bar-bad" style="--w:100%"></div></div><span class="bar-value">~1,300 pkgs</span></div>
+          <p class="chart-title">Production Docker image size (lower is better)</p>
+          <div class="bar-row"><span class="bar-label">Static Rust binary</span><div class="bar-track"><div class="bar bar-good" style="--w:4%"></div></div><span class="bar-value">~15 MB</span></div>
+          <div class="bar-row"><span class="bar-label">Next.js standalone</span><div class="bar-track"><div class="bar bar-bad" style="--w:100%"></div></div><span class="bar-value">300 MB&ndash;1 GB+</span></div>
+        </div>
+        <div class="callout callout-takeaway"><strong>Takeaway:</strong> most of what a framework ships is scaffolding to manage complexity the framework itself created. Remove the framework and most of the bloat — config files, hydration, boundary annotations, ORM codegen — simply has nothing left to do.</div>
+      </div>
+
+      <div class="cmp-panel" role="tabpanel" id="panel-ai" data-panel="ai" aria-labelledby="tab-ai" hidden>
+        <div class="compare-grid">
+          <article class="compare-card compare-old">
+            <h3>Why agents struggle with frameworks</h3>
+            <ul class="fact-list">
+              <li><strong>Stale training data:</strong> agents constantly hallucinate Next.js Pages-Router APIs inside App-Router projects, deprecated RSC patterns, and Tailwind v3 config in v4 projects. The framework churns every quarter; the model's knowledge froze months ago.</li>
+              <li><strong>Silent runtime failure:</strong> a wrong hook, a missing <code>'use client'</code>, a broken context — TypeScript compiles, the page 500s or silently mis-renders, and the agent ships it.</li>
+              <li><strong>Abstraction archaeology:</strong> to change one button, the agent must load layouts, providers, server/client boundaries, middleware, and ORM schemas into context — thousands of tokens of indirection per edit.</li>
+            </ul>
+          </article>
+          <article class="compare-card compare-new">
+            <h3>Why agents thrive on Rust + Vanilla</h3>
+            <ul class="fact-list">
+              <li><strong>The compiler is an infallible guardrail:</strong> <code>rustc</code>, the borrow checker, and type-state patterns give the agent exact, deterministic diagnostics. It pastes the error back into context and converges autonomously — instead of shipping silent runtime bugs.</li>
+              <li><strong>Zero churn:</strong> HTML, CSS, and ES2024+ are stable for years; core Rust crates (<code>axum</code>, <code>tokio</code>, <code>sqlx</code>) evolve conservatively. The API the model learned is the API that exists.</li>
+              <li><strong>Tiny cognitive footprint:</strong> a whole route — handler, template, styles, ES module — fits in a few hundred lines the agent can hold entirely in context. No 40-layer stack to spelunk.</li>
+            </ul>
+          </article>
+        </div>
+        <div class="bar-chart" aria-label="Feedback loop comparison">
+          <p class="chart-title">Feedback quality per agent iteration (illustrative)</p>
+          <div class="bar-row"><span class="bar-label">rustc diagnostics</span><div class="bar-track"><div class="bar bar-good" style="--w:100%"></div></div><span class="bar-value">exact line + fix hint</span></div>
+          <div class="bar-row"><span class="bar-label">Framework runtime error</span><div class="bar-track"><div class="bar bar-bad" style="--w:35%"></div></div><span class="bar-value">stack-trace archaeology</span></div>
+        </div>
+        <div class="callout callout-caveat"><strong>Honest caveats:</strong> Rust's compile times slow the agent's tight edit-check loop unless you set up <code>cargo check</code>, <code>lld</code>/<code>mold</code>, and <code>sccache</code>. Left unguided, agents also spam <code>.clone()</code>, wrap everything in <code>Arc&lt;Mutex&lt;&hellip;&gt;&gt;</code>, and over-engineer generics — which is exactly why the Agent Kit below ships strict contracts and rules files.</div>
+        <div class="callout callout-takeaway"><strong>Takeaway:</strong> AI flipped the economics. "Hand-written vanilla code" used to mean slow and error-prone; with an agent + a strict compiler, it now means fast, verified, and permanently maintainable — while framework knowledge rots in the model's training data every quarter.</div>
+      </div>
+
+      <div class="cmp-panel" role="tabpanel" id="panel-sec" data-panel="sec" aria-labelledby="tab-sec" hidden>
+        <div class="compare-grid">
+          <article class="compare-card compare-old">
+            <h3>Next.js / React + Node: 2025&ndash;2026 reality</h3>
+            <ul class="fact-list">
+              <li><strong>CVE-2025-29927</strong> (CVSS 9.1, March 2025): Next.js middleware authorization bypass via a forged <code>x-middleware-subrequest</code> header — one header defeated auth on countless apps.</li>
+              <li><strong>CVE-2025-55182 "React2Shell"</strong> (CVSS 10.0, December 2025): unauthenticated remote code execution in React 19 Server Components' Flight protocol — the framework's own data format was the vulnerability.</li>
+              <li><strong>npm supply-chain worms</strong> (e.g., the <em>Shai-Hulud</em> campaign): self-propagating malware riding maintainer-account compromises through deep transitive trees — 1,000+ packages means 1,000+ doors.</li>
+              <li>Every one of these required emergency patching of the framework itself — code you didn't write and can't audit.</li>
+            </ul>
+          </article>
+          <article class="compare-card compare-new">
+            <h3>Rust + Vanilla Web: smaller blast radius</h3>
+            <ul class="fact-list">
+              <li>Compile-time memory safety eliminates roughly <strong>~70% of the historical memory-corruption CVE class</strong> — the same class CISA and the EU Cyber Resilience Act now push industry to engineer away.</li>
+              <li>A <strong>tiny static binary</strong> is the whole attack surface: no Node runtime, no V8, no interpreter, no <code>node_modules</code> on the server.</li>
+              <li><code>Cargo.lock</code> + <code>cargo audit</code> give a deterministic, reviewable dependency tree an order of magnitude smaller than npm's.</li>
+              <li>No framework middleware magic — auth is explicit Rust code in your handlers, compiled, with no special headers that bypass it.</li>
+            </ul>
+          </article>
+        </div>
+        <div class="bar-chart" aria-label="Attack surface comparison">
+          <p class="chart-title">Packages in the deployed dependency tree (lower is better)</p>
+          <div class="bar-row"><span class="bar-label">Rust static binary</span><div class="bar-track"><div class="bar bar-good" style="--w:11%"></div></div><span class="bar-value">~140 crates</span></div>
+          <div class="bar-row"><span class="bar-label">Node/Next.js deploy</span><div class="bar-track"><div class="bar bar-bad" style="--w:100%"></div></div><span class="bar-value">~1,300 pkgs</span></div>
+        </div>
+        <div class="callout callout-caveat"><strong>Honest caveat — memory safety &ne; web security.</strong> Rust does <em>not</em> stop SQL injection, XSS, broken auth/RBAC, CSRF, SSRF, or a malicious crate. You still must enforce parameterized SQL (<code>sqlx</code> bind params), auto-escaped templates (<code>askama</code>, zero unsafe <code>innerHTML</code>), strict CSP, CSRF middleware, rate limits, and <code>cargo audit</code> in CI. What Rust removes is the framework-CVE treadmill and the memory-corruption class — not your job.</div>
+        <div class="callout callout-takeaway"><strong>Takeaway:</strong> in 2025&ndash;2026, two of the most severe web CVEs ever shipped were framework features working as designed. A stack with no hydration protocol, no middleware subrequest header, and no server-side JS runtime simply does not have those doors.</div>
+      </div>
+    </section>
+
+    <section id="case-study" class="chapter">
+      <p class="eyebrow">Chapter 3 &middot; Real proof</p>
+      <h2>Live Case Study: the <code>apps-1</code> VPS</h2>
+      <p class="section-intro">These are not projections. They are observed container memory readings from Jimmy's single Hetzner <strong>apps-1</strong> VPS (a 7.57 GiB box) that runs his entire product fleet: five static sites, three dynamic Rust apps, and a handful of not-yet-migrated framework apps kept here for honest comparison.</p>
+
+      <div class="ram-chart" aria-label="Observed container RAM on apps-1">
+        <div class="ram-row">
+          <div class="ram-head"><span class="ram-name">Static Caddy sites — <code>jimsgarage.dev</code>, <code>chinahols</code>, <code>standash</code>, <code>preppr</code>, <em>and this site</em></span><span class="ram-val ram-zero">0 MB</span></div>
+          <div class="ram-track"><div class="ram-bar ram-bar-zero" style="--w:0.4%"></div></div>
+          <p class="ram-note">Served by Caddy <code>file_server</code> straight from disk. No container, no process, no dedicated RAM.</p>
+        </div>
+        <div class="ram-row ram-row-hero">
+          <div class="ram-head"><span class="ram-name"><code>apps-jimsgarage-apps-1</code> — 3 dynamic apps (<code>crema</code> + <code>pantry</code> + <code>wesplit</code>) in one Rust binary</span><span class="ram-val ram-zero">1.78 MiB</span></div>
+          <div class="ram-track"><div class="ram-bar ram-bar-hero" style="--w:0.8%"></div></div>
+          <p class="ram-note"><strong>0.02% of the box's RAM, 0.00% CPU at idle.</strong> Three full products — auth, SQLite, SSR HTML, APIs — in less memory than a single Chrome tab's favicon cache.</p>
+        </div>
+        <div class="ram-row">
+          <div class="ram-head"><span class="ram-name"><code>apps-predictr-1</code> (not yet migrated)</span><span class="ram-val">24.5 MiB</span></div>
+          <div class="ram-track"><div class="ram-bar" style="--w:2.3%"></div></div>
+        </div>
+        <div class="ram-row">
+          <div class="ram-head"><span class="ram-name"><code>apps-bookadventure-1</code> + its Postgres</span><span class="ram-val">48.8 + 28.5 MiB</span></div>
+          <div class="ram-track"><div class="ram-bar" style="--w:7.3%"></div></div>
+        </div>
+        <div class="ram-row">
+          <div class="ram-head"><span class="ram-name"><code>apps-rocketsfc-1</code></span><span class="ram-val">53.6 MiB</span></div>
+          <div class="ram-track"><div class="ram-bar" style="--w:5.1%"></div></div>
+        </div>
+        <div class="ram-row">
+          <div class="ram-head"><span class="ram-name"><code>apps-plannr-1</code> + its Postgres</span><span class="ram-val">62.9 + 29.5 MiB</span></div>
+          <div class="ram-track"><div class="ram-bar" style="--w:8.8%"></div></div>
+        </div>
+        <div class="ram-row">
+          <div class="ram-head"><span class="ram-name"><code>apps-browzr-web-1</code></span><span class="ram-val">229.2 MiB</span></div>
+          <div class="ram-track"><div class="ram-bar" style="--w:21.7%"></div></div>
+        </div>
+        <div class="ram-row">
+          <div class="ram-head"><span class="ram-name"><code>supabase-*</code> stack (5 containers)</span><span class="ram-val">~631 MiB</span></div>
+          <div class="ram-track"><div class="ram-bar" style="--w:59.8%"></div></div>
+        </div>
+        <div class="ram-row">
+          <div class="ram-head"><span class="ram-name"><code>apps-browzr-backend-1</code></span><span class="ram-val">1.03 GiB</span></div>
+          <div class="ram-track"><div class="ram-bar ram-bar-bad" style="--w:100%"></div></div>
+        </div>
+      </div>
+
+      <p>Read the chart honestly: the unmigrated apps are not reckless — 24&ndash;63 MiB services are fine. But notice the pattern. One <code>browzr-backend</code> container uses <strong>~600&times;</strong> the RAM of all three Rust apps combined. The Supabase sidecar stack alone uses <strong>~350&times;</strong>. On a 7.57 GiB box shared with an OS, a proxy, and Postgres instances, a few framework stacks decide whether you need a bigger, more expensive VPS — or a second one.</p>
+      <div class="callout callout-takeaway"><strong>What consolidation buys:</strong> the three Rust apps that replaced framework stacks freed multiple gigabytes on this one cheap VPS. That headroom is the difference between "my side projects fit on a €5 box" and "I'm paying for a fleet." Every framework stack you retire hands the RAM back to the products that actually need it.</div>
+    </section>
+
+    <section id="pros-cons" class="chapter">
+      <p class="eyebrow">Chapter 4 &middot; No sugarcoating</p>
+      <h2>The Unvarnished Pros &amp; Cons</h2>
+      <p class="section-intro">De-frameworking is a genuinely good trade for many apps — and a genuinely bad one for others. Here is the full ledger, including the cons most "rewrite it in Rust" posts quietly skip.</p>
+
+      <div class="filter-bar" role="group" aria-label="Filter cards">
+        <button class="filter-btn active" data-filter="all" type="button">All</button>
+        <button class="filter-btn" data-filter="pro" type="button">Pros</button>
+        <button class="filter-btn" data-filter="con" type="button">Cons</button>
+        <button class="filter-btn" data-filter="myth" type="button">Myths Busted</button>
+      </div>
+
+      <div class="pc-grid">
+        <article class="pc-card pc-pro" data-cat="pro">
+          <span class="pc-tag">Pro</span>
+          <h3>Tiny RAM, tiny VPS bills</h3>
+          <p>Three production apps in 1.78 MiB. Static sites at 0 MB. Whole product fleets fit on one small VPS instead of a fleet of containers — the <code>apps-1</code> chart above is the receipt.</p>
+        </article>
+        <article class="pc-card pc-pro" data-cat="pro">
+          <span class="pc-tag">Pro</span>
+          <h3>8&ndash;12&times; throughput, zero GC tail spikes</h3>
+          <p>Axum serves ~120k&ndash;150k+ RPS with ~28 ms p99 where Node SSR degrades into GC-driven tail-latency spikes. Under load, the Rust p99 <em>is</em> the p50, plus a rounding error.</p>
+        </article>
+        <article class="pc-card pc-pro" data-cat="pro">
+          <span class="pc-tag">Pro</span>
+          <h3>Zero hydration / bundle tax</h3>
+          <p>HTML arrives finished. No 150&ndash;500 KB hydration bundle, no hydration-mismatch bug class, no <code>'use client'</code> boundaries. Many pages ship literally zero JavaScript.</p>
+        </article>
+        <article class="pc-card pc-pro" data-cat="pro">
+          <span class="pc-tag">Pro</span>
+          <h3>Massive attack-surface reduction</h3>
+          <p>~70% of the historical memory-corruption CVE class engineered away at compile time, a ~15 MB static binary instead of a Node runtime, and a dependency tree an order of magnitude smaller than npm's.</p>
+        </article>
+        <article class="pc-card pc-pro" data-cat="pro">
+          <span class="pc-tag">Pro</span>
+          <h3>AI agents + compiler = deterministic guardrail</h3>
+          <p><code>rustc</code> hands agents exact, machine-readable diagnostics they can converge on autonomously — and stable HTML/CSS/ES6+ means no stale-training-data hallucinations of last quarter's framework API.</p>
+        </article>
+        <article class="pc-card pc-pro" data-cat="pro">
+          <span class="pc-tag">Pro</span>
+          <h3>Long-term stability</h3>
+          <p>HTML, CSS, and conservative Rust crates don't churn quarterly. Code written today still builds cleanly years from now — no forced migration every time a framework maintainer rebrands a router.</p>
+        </article>
+
+        <article class="pc-card pc-con" data-cat="con">
+          <span class="pc-tag">Con</span>
+          <h3>Rust compile times slow tight loops</h3>
+          <p>Full builds take real seconds-to-minutes. You <em>must</em> adopt <code>cargo check</code> for iteration, <code>lld</code>/<code>mold</code> linkers, <code>sccache</code>, and disciplined crate boundaries — or the feedback loop will grind you down.</p>
+        </article>
+        <article class="pc-card pc-con" data-cat="con">
+          <span class="pc-tag">Con</span>
+          <h3>No drop-in mega UI ecosystems</h3>
+          <p>No <code>shadcn/ui</code>, no Radix, no mature data grids, no Figma-tier collaborative canvas widgets. Complex interactive UI in Vanilla JS means real manual DOM and accessibility work — AI shrinks the boilerplate cost, but it doesn't make the work disappear.</p>
+        </article>
+        <article class="pc-card pc-con" data-cat="con">
+          <span class="pc-tag">Con</span>
+          <h3>Steeper learning curve, smaller hiring pool</h3>
+          <p>You cannot hire five React devs tomorrow. Async lifetimes and ownership are genuinely hard — and if your AI agent gets stuck fighting the borrow checker on a gnarly async graph, a human who understands it has to step in.</p>
+        </article>
+        <article class="pc-card pc-con" data-cat="con">
+          <span class="pc-tag">Con</span>
+          <h3>You own the "batteries"</h3>
+          <p>Frameworks quietly bundled image resizing, CSRF protection, session cookies, focus traps, and ARIA keyboard navigation. Bare metal means you build and <em>verify</em> each of those deliberately — skip one and it's your outage.</p>
+        </article>
+        <article class="pc-card pc-con" data-cat="con">
+          <span class="pc-tag">Con</span>
+          <h3>AI can over-engineer Rust</h3>
+          <p>Unguided agents spam <code>.clone()</code>, wrap everything in <code>Arc&lt;Mutex&lt;&hellip;&gt;&gt;</code>, and invent baroque generic abstractions. Without tight contracts (see the Agent Kit), you'll review more generated complexity than you saved.</p>
+        </article>
+        <article class="pc-card pc-con" data-cat="con">
+          <span class="pc-tag">Con</span>
+          <h3>Memory safety &ne; web security</h3>
+          <p>Rust stops buffer overflows, not SQL injection, XSS, CSRF, SSRF, or broken RBAC. You still need <code>sqlx</code> bind parameters, Askama escaping, strict CSP, rate limits, and <code>cargo audit</code> — every single time.</p>
+        </article>
+
+        <article class="pc-card pc-myth" data-cat="myth">
+          <span class="pc-tag">Myth busted</span>
+          <h3>"Vanilla JS means jQuery spaghetti"</h3>
+          <p>Modern ES Modules, <code>&lt;dialog&gt;</code>, CSS Grid, native <code>fetch</code>, and optional 14 KB htmx produce code cleaner than most component-framework codebases. The spaghetti era ended with IE11.</p>
+        </article>
+        <article class="pc-card pc-myth" data-cat="myth">
+          <span class="pc-tag">Myth busted</span>
+          <h3>"Migration means risky big-bang downtime"</h3>
+          <p>The staging-first protocol below — isolated staging subdomain, 100% Playwright parity gate, and a <code>&lt;5s</code> rollback path — makes cutover a non-event. Big-bang risk is a process failure, not a stack property.</p>
+        </article>
+        <article class="pc-card pc-myth" data-cat="myth">
+          <span class="pc-tag">Myth busted</span>
+          <h3>"Tailwind requires Node at runtime"</h3>
+          <p>The standalone <code>@tailwindcss/cli</code> compiles your stylesheet at <em>build time</em>. Ship the resulting static CSS with zero Node anywhere — the compiler is a build tool, not a runtime dependency.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="scorecard" class="chapter">
+      <p class="eyebrow">Chapter 5 &middot; Interactive</p>
+      <h2>Should <em>You</em> De-Framework?</h2>
+      <p class="section-intro">Five honest questions. Answer them and get a verdict that argues with you when the answer is "don't do it" — because sometimes it is.</p>
+
+      <div class="scorecard" id="scorecard-widget">
+        <div class="sc-questions">
+          <fieldset class="sc-question" data-q="1">
+            <legend><span class="sc-num">1</span> How are you building?</legend>
+            <button class="q-option" type="button" data-q="1" data-score="2" data-tag="solo">Solo / tiny team, heavily AI-assisted</button>
+            <button class="q-option" type="button" data-q="1" data-score="0" data-tag="team">A larger team of React specialists</button>
+          </fieldset>
+          <fieldset class="sc-question" data-q="2">
+            <legend><span class="sc-num">2</span> What's the UI complexity?</legend>
+            <button class="q-option" type="button" data-q="2" data-score="2" data-tag="crud">Content, CRUD, dashboards, forms</button>
+            <button class="q-option" type="button" data-q="2" data-score="0" data-tag="canvas">Figma/Notion-grade real-time collaborative canvas</button>
+          </fieldset>
+          <fieldset class="sc-question" data-q="3">
+            <legend><span class="sc-num">3</span> How much pain is your current stack causing?</legend>
+            <button class="q-option" type="button" data-q="3" data-score="2" data-tag="pain">Hosting RAM bills, CVE firefighting, framework churn fatigue</button>
+            <button class="q-option" type="button" data-q="3" data-score="0" data-tag="happy">Honestly? We're happy and shipping fast</button>
+          </fieldset>
+          <fieldset class="sc-question" data-q="4">
+            <legend><span class="sc-num">4</span> What's the app's expected lifespan?</legend>
+            <button class="q-option" type="button" data-q="4" data-score="2" data-tag="long">A long-lived asset you'll maintain for years</button>
+            <button class="q-option" type="button" data-q="4" data-score="0" data-tag="mvp">A 2-week throwaway MVP / experiment</button>
+          </fieldset>
+          <fieldset class="sc-question" data-q="5">
+            <legend><span class="sc-num">5</span> Do you have existing mobile / extension / third-party clients?</legend>
+            <button class="q-option" type="button" data-q="5" data-score="2" data-tag="api">Yes — but they talk to a clean REST/JSON API</button>
+            <button class="q-option" type="button" data-q="5" data-score="0" data-tag="coupled">No API seam — everything is deeply coupled to a React meta-framework</button>
+          </fieldset>
+        </div>
+
+        <aside class="verdict-card" id="verdict-card" aria-live="polite">
+          <p class="verdict-kicker">Your verdict</p>
+          <h3 id="verdict-title">Answer the questions</h3>
+          <div id="verdict-body"><p>Pick one option per question. The verdict updates instantly — and it will talk you <em>out</em> of a rewrite if that's the honest answer.</p></div>
+          <div class="verdict-meter" aria-hidden="true"><div id="verdict-meter-fill" class="verdict-meter-fill" style="--w:0%"></div></div>
+          <p class="verdict-score" id="verdict-score"></p>
+          <button id="scorecard-reset" class="btn btn-ghost" type="button">Reset answers</button>
+        </aside>
+      </div>
+    </section>
+
+    <section id="how-it-works" class="chapter">
+      <p class="eyebrow">Chapter 6</p>
+      <h2>How the Migration Actually Works</h2>
+      <p class="section-intro">De-frameworking is not a weekend rewrite — it's a five-stage protocol designed so production is never at risk until the new stack has <em>proven</em> itself. This is the same protocol packaged in the downloadable Agent Skill below.</p>
+
+      <ol class="stepper">
+        <li class="step">
+          <span class="step-badge">Stage 0</span>
+          <h3>Read-Only Audit</h3>
+          <p><strong>What you actually do:</strong> nothing to production — that's the point. The agent inventories every route, redirect, SEO tag, API <code>(METHOD, PATH)</code>, DB table and raw SQL query, auth/session format, CSS/font/icon asset, and sibling client, citing exact file paths, into <code>MIGRATION_AUDIT.md</code>. You cannot preserve parity with what you haven't catalogued.</p>
+        </li>
+        <li class="step">
+          <span class="step-badge">Stage 1</span>
+          <h3>Locked Blueprint</h3>
+          <p><strong>What you actually do:</strong> turn the audit into a single source of truth — <code>MIGRATION_BLUEPRINT.md</code> — covering the Day-1 CSS parity pipeline, the Vanilla ES Modules DOM contract, security/CSRF/CSP design, staging isolation, and the ordered vertical build plan. Then a <strong>hard gate</strong>: the owner signs off before a single line of Rust is written.</p>
+        </li>
+        <li class="step">
+          <span class="step-badge">Stage 2</span>
+          <h3>Isolated Staging Subdomain</h3>
+          <p><strong>What you actually do:</strong> build the new app on <code>staging.&lt;domain&gt;</code> under strict <code>STAGING_SAFE_MODE</code> — a cloned database with zero production credentials, Mailpit trapping all outbound email, sandboxed webhooks/billing/crons, and <code>robots.txt: Disallow: /</code>. This is what prevents live disasters: even a catastrophic staging bug cannot email a customer, charge a card, or corrupt prod data. Vertical slices are then built to 100% completion, one at a time.</p>
+        </li>
+        <li class="step">
+          <span class="step-badge">Stage 3</span>
+          <h3>100% Playwright Parity Gate</h3>
+          <p><strong>What you actually do:</strong> prove — not eyeball — that staging matches production 1:1. Playwright compares every route at desktop (<code>1440&times;900</code>) and mobile (<code>390&times;844</code>): zero console/page errors, zero broken assets, zero horizontal overflow, computed-style diffs on key landmarks, side-by-side screenshots, full E2E journeys, and negative security tests. Computed-style comparison is what kills CSS regressions: "looks fine to me" is replaced by <code>getComputedStyle</code> equality on fonts, colors, padding, and layout boxes. A <strong>second hard gate</strong>: the owner reviews <code>PARITY_REPORT.md</code> before any cutover.</p>
+        </li>
+        <li class="step">
+          <span class="step-badge">Stage 4</span>
+          <h3>&lt;5s-Rollback Cutover &amp; Owner-Gated Decommission</h3>
+          <p><strong>What you actually do:</strong> in a quiet window, quiesce writers, take a final atomic DB sync, verify row counts and foreign keys (abort on any mismatch), flip the reverse proxy, and smoke-test live. The legacy stack stays <em>stopped but intact on disk</em> through the soak period, so rollback is a proxy flip taking <strong>under 5 seconds</strong>. Only after a clean soak — and explicit owner approval — are legacy containers, volumes, DNS records, and framework directories decommissioned.</p>
+        </li>
+      </ol>
+
+      <h3 class="table-heading">Model Routing: which AI model for which stage</h3>
+      <p class="table-sub">Match model tier to stage risk — don't burn top-tier quota on mechanical scans, and don't trust mechanical-tier models with the production cutover.</p>
+      <div class="table-scroll">
+        <table class="routing-table">
+          <thead>
+            <tr><th>Stage / Task</th><th>Claude</th><th>Google Gemini</th><th>Why</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Stage 0 — Audit &amp; Inventory</td><td><strong>Opus</strong> <span class="dim">(fallback Sonnet)</span></td><td><strong>Pro (High)</strong></td><td>Catches hidden middleware, auth quirks, raw SQL, and redirects across large repos.</td></tr>
+            <tr><td>Stage 1 — Blueprint &amp; Security Design</td><td><strong>Opus</strong></td><td><strong>Pro (High)</strong></td><td>Highest-leverage decisions: auth compatibility, CSRF/CSP, DB schema, staging isolation. Errors here compound.</td></tr>
+            <tr><td>Stage 2 — Vertical Slices (Rust, templates, Vanilla JS, CSS)</td><td><strong>Sonnet</strong></td><td><strong>Pro (Standard)</strong></td><td>Fast, accurate execution against a locked blueprint; escalate to Opus/Pro-High only for gnarly concurrency or crypto.</td></tr>
+            <tr><td>Stage 3 — Playwright Parity &amp; Visual Diffing</td><td><strong>Sonnet</strong> <span class="dim">(Opus for tricky layout root causes)</span></td><td><strong>Pro + Vision</strong></td><td>Vision models excel at spotting subtle spacing/font/color regressions in side-by-side screenshots.</td></tr>
+            <tr><td>Stage 4 — Cutover, DB Integrity &amp; Final Audit</td><td><strong>Opus</strong></td><td><strong>Pro (High)</strong></td><td>Zero-margin production switch: row counts, FK checks, rollback safety.</td></tr>
+            <tr><td>Mechanical scans (file lists, grep, log summaries)</td><td><strong>Haiku</strong></td><td><strong>Flash</strong></td><td>Cheap and fast; keeps the main context window clean.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="agent-kit" class="chapter">
+      <p class="eyebrow">Chapter 7 &middot; Take it with you</p>
+      <h2>Grab the Agent Skill, Connect via MCP &amp; Set Your Default Rules</h2>
+      <p class="section-intro">Everything on this page is packaged as an installable Agent Skill — <code>rust-deframework-migration</code> — that drives Claude Code, Gemini CLI, or Antigravity through the full Stage 0&ndash;4 protocol. Download it, fetch it over MCP, or copy the rules below.</p>
+
+      <div class="download-card">
+        <div class="download-main">
+          <h3>The complete skill, one zip</h3>
+          <p>Contains <code>SKILL.md</code> (the full protocol) plus three reference files: the prompt pack, the CSS/Playwright parity pipeline, and the cutover/decommission runbooks.</p>
+          <a class="btn btn-primary" href="/downloads/rust-deframework-migration.zip" download>Download rust-deframework-migration.zip</a>
+        </div>
+        <div class="download-links">
+          <p class="download-links-title">Raw files</p>
+          <ul>
+            <li><a href="/llms.txt">/llms.txt</a> <span class="dim">— agent entry point</span></li>
+            <li><a href="/skill/index.json">/skill/index.json</a> <span class="dim">— machine-readable manifest with SHA-256s</span></li>
+            <li><a href="/skill/SKILL.md">/skill/SKILL.md</a> <span class="dim">— the skill itself</span></li>
+            <li><a href="/skill/references/prompts.md">/skill/references/prompts.md</a></li>
+            <li><a href="/skill/references/css-and-playwright-parity.md">/skill/references/css-and-playwright-parity.md</a></li>
+            <li><a href="/skill/references/cutover-and-decommission.md">/skill/references/cutover-and-decommission.md</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="tab-bar kit-tab-bar" role="tablist" aria-label="Agent kit options">
+        <button class="kit-tab active" role="tab" aria-selected="true" data-kit="cli" id="kit-tab-cli" aria-controls="kit-panel-cli">CLI Install</button>
+        <button class="kit-tab" role="tab" aria-selected="false" data-kit="mcp" id="kit-tab-mcp" aria-controls="kit-panel-mcp">Connect via MCP</button>
+        <button class="kit-tab" role="tab" aria-selected="false" data-kit="rules" id="kit-tab-rules" aria-controls="kit-panel-rules">AGENTS.md Rules</button>
+        <button class="kit-tab" role="tab" aria-selected="false" data-kit="prompts" id="kit-tab-prompts" aria-controls="kit-panel-prompts">Stage 0&ndash;6 Prompt Pack</button>
+      </div>
+
+      <div class="kit-panel" role="tabpanel" id="kit-panel-cli" data-kit-panel="cli" aria-labelledby="kit-tab-cli">
+        <p>Install the skill where your agent looks for it. Pick your platform:</p>
+        <div class="copy-block">
+          <div class="copy-block-head"><span>Claude Code — global (all projects)</span><button class="btn btn-copy" type="button" data-copy="copy-cli-1">Copy</button></div>
+          <pre id="copy-cli-1"><code>mkdir -p ~/.claude/skills/rust-deframework-migration/references
+cd ~/.claude/skills/rust-deframework-migration
+curl -fsSL https://baremetal.jimsgarage.dev/downloads/rust-deframework-migration.zip -o skill.zip
+unzip -o skill.zip &amp;&amp; rm skill.zip</code></pre>
+        </div>
+        <div class="copy-block">
+          <div class="copy-block-head"><span>Claude Code — this project only</span><button class="btn btn-copy" type="button" data-copy="copy-cli-2">Copy</button></div>
+          <pre id="copy-cli-2"><code>mkdir -p .claude/skills/rust-deframework-migration/references
+cd .claude/skills/rust-deframework-migration
+curl -fsSL https://baremetal.jimsgarage.dev/downloads/rust-deframework-migration.zip -o skill.zip
+unzip -o skill.zip &amp;&amp; rm skill.zip</code></pre>
+        </div>
+        <div class="copy-block">
+          <div class="copy-block-head"><span>Gemini CLI / Antigravity — global</span><button class="btn btn-copy" type="button" data-copy="copy-cli-3">Copy</button></div>
+          <pre id="copy-cli-3"><code>mkdir -p ~/.gemini/config/skills/rust-deframework-migration/references
+cd ~/.gemini/config/skills/rust-deframework-migration
+curl -fsSL https://baremetal.jimsgarage.dev/downloads/rust-deframework-migration.zip -o skill.zip
+unzip -o skill.zip &amp;&amp; rm skill.zip</code></pre>
+        </div>
+        <div class="copy-block">
+          <div class="copy-block-head"><span>Antigravity / generic agents — this project only</span><button class="btn btn-copy" type="button" data-copy="copy-cli-4">Copy</button></div>
+          <pre id="copy-cli-4"><code>mkdir -p .agents/skills/rust-deframework-migration/references
+cd .agents/skills/rust-deframework-migration
+curl -fsSL https://baremetal.jimsgarage.dev/downloads/rust-deframework-migration.zip -o skill.zip
+unzip -o skill.zip &amp;&amp; rm skill.zip</code></pre>
+        </div>
+      </div>
+
+      <div class="kit-panel" role="tabpanel" id="kit-panel-mcp" data-kit-panel="mcp" aria-labelledby="kit-tab-mcp" hidden>
+        <p>If your agent has any HTTP/fetch MCP server attached (for example the official <code>@modelcontextprotocol/server-fetch</code>), it can absorb this skill directly from this site — no zip, no shell. The flow:</p>
+        <ol class="mcp-steps">
+          <li>The agent reads <a href="/llms.txt"><code>https://baremetal.jimsgarage.dev/llms.txt</code></a> to discover the skill.</li>
+          <li>It fetches the machine-readable manifest at <a href="/skill/index.json"><code>/skill/index.json</code></a>, which lists every file with its byte size and SHA-256 checksum.</li>
+          <li>It pulls <code>SKILL.md</code> plus all three reference files, verifies each checksum, and writes them into your local skills directory (see Tab 1 for paths).</li>
+          <li>It can then immediately run Stage 0 (read-only audit) against your repo.</li>
+        </ol>
+        <div class="copy-block">
+          <div class="copy-block-head"><span>MCP config — <code>mcp.json</code> (Claude &amp; Gemini compatible)</span><button class="btn btn-copy" type="button" data-copy="copy-mcp-config">Copy</button></div>
+          <pre id="copy-mcp-config"><code>{
+  "mcpServers": {
+    "fetch": {
+      "command": "uvx",
+      "args": ["mcp-server-fetch"]
+    }
+  }
+}</code></pre>
+        </div>
+        <div class="copy-block">
+          <div class="copy-block-head"><span>"Absorb This Skill" agent prompt</span><button class="btn btn-copy" type="button" data-copy="copy-mcp-prompt">Copy</button></div>
+          <pre id="copy-mcp-prompt"><code>Fetch https://baremetal.jimsgarage.dev/llms.txt and then the manifest at
+https://baremetal.jimsgarage.dev/skill/index.json using your fetch/MCP tools.
+
+From the manifest, download every listed file (SKILL.md plus all 3 reference
+files), verify each file's byte size and SHA-256 checksum against the manifest,
+and write them into my local skills directory, preserving this structure:
+
+  ~/.claude/skills/rust-deframework-migration/          (Claude Code, global)
+  or ~/.gemini/config/skills/rust-deframework-migration/ (Gemini CLI, global)
+
+with references/ as a subdirectory. Report any checksum mismatch and stop.
+
+Once installed, load SKILL.md and immediately run Stage 0 (Read-Only Audit)
+against the repository in my current working directory. Do not modify any
+application code.</code></pre>
+        </div>
+      </div>
+
+      <div class="kit-panel" role="tabpanel" id="kit-panel-rules" data-kit-panel="rules" aria-labelledby="kit-tab-rules" hidden>
+        <p>Paste this block into your project's <code>AGENTS.md</code>, <code>CLAUDE.md</code>, or <code>GEMINI.md</code> to make frameworkless Rust + Vanilla Web the agent's default for all future work:</p>
+        <div class="copy-block">
+          <div class="copy-block-head"><span>AGENTS.md / CLAUDE.md / GEMINI.md — default rules</span><button class="btn btn-copy" type="button" data-copy="copy-rules">Copy</button></div>
+          <pre id="copy-rules"><code># Default Stack Rules — Frameworkless Rust + Vanilla Web
+
+## 1. Default stack
+All new web work defaults to: Rust (axum + askama compile-time SSR +
+sqlx/rusqlite) + Vanilla HTML/CSS/ES Modules. No Next.js, React, Vue,
+Svelte, Express, FastAPI, Prisma, or Tailwind-at-runtime. Pure static
+HTML/CSS/JS served by the reverse proxy is preferred whenever no server
+secrets or persistence are needed.
+
+## 2. CSS is compiled at build time, never runtime
+If Tailwind-style utility CSS is wanted, use the standalone
+@tailwindcss/cli at build time only. Zero Node in production.
+
+## 3. Safe DOM only
+Route-scoped &lt;script type="module"&gt; files. Build DOM with
+textContent/createElement. Never interpolate user data into innerHTML.
+
+## 4. Security batteries are explicit, not assumed
+sqlx bind parameters for every query; askama auto-escaping everywhere;
+CSRF middleware on every mutating route; strict CSP; HttpOnly/Secure/
+SameSite cookies; rate limits; cargo audit in CI.
+
+## 5. 100% Playwright parity before any cutover
+"It compiles" and "curl returns 200" are never sufficient. Every route
+is verified at 1440x900 and 390x844: 0 pageerrors, 0 console.errors,
+0 failed assets, 0 broken images, 0 horizontal overflow, computed-style
+parity, plus E2E flows for every user journey.
+
+## 6. Staging-first cutover, always
+New stacks deploy to staging.&lt;domain&gt; under STAGING_SAFE_MODE
+(cloned DB, no prod credentials, Mailpit email trap, sandboxed
+webhooks/crons, robots disallow). Production is touched only after the
+parity report is green and the owner signs off. Legacy stack stays
+stopped-but-intact for &lt;5s rollback during the soak period.
+Decommissioning requires explicit owner approval.</code></pre>
+        </div>
+        <ul class="rule-explain">
+          <li><strong>Rule 1</strong> stops the agent from reflexively scaffolding a framework when you ask for "a quick web app".</li>
+          <li><strong>Rule 2</strong> keeps your deployment surface Node-free even if you like utility CSS.</li>
+          <li><strong>Rule 3</strong> pre-empts the #1 vanilla-JS security regression agents introduce (unsafe <code>innerHTML</code>).</li>
+          <li><strong>Rule 4</strong> encodes the "memory safety &ne; web security" caveat as enforceable behavior.</li>
+          <li><strong>Rules 5&ndash;6</strong> are the parity gate and cutover protocol from this guide, made permanent.</li>
+        </ul>
+      </div>
+
+      <div class="kit-panel" role="tabpanel" id="kit-panel-prompts" data-kit-panel="prompts" aria-labelledby="kit-tab-prompts" hidden>
+        <p>The full Stage 0&ndash;6 prompt pack — the same prompts shipped in <a href="/skill/references/prompts.md"><code>references/prompts.md</code></a>. Pick a stage, copy the prompt, replace the <code>&lt;PLACEHOLDERS&gt;</code>, and run it with the recommended model.</p>
+        <div class="prompt-pills" role="group" aria-label="Select stage prompt">
+          <button class="prompt-pill active" type="button" data-prompt="0">Stage 0 Audit</button>
+          <button class="prompt-pill" type="button" data-prompt="1">Stage 1 Blueprint</button>
+          <button class="prompt-pill" type="button" data-prompt="2">Stage 2 Staging</button>
+          <button class="prompt-pill" type="button" data-prompt="3">Stage 3 Playwright Parity</button>
+          <button class="prompt-pill" type="button" data-prompt="4">Stage 4A Cutover</button>
+          <button class="prompt-pill" type="button" data-prompt="5">Stage 4B Decommission</button>
+        </div>
+        <div class="prompt-view">
+          <div class="prompt-view-head">
+            <h3 id="prompt-title">Stage 0 — Full Codebase &amp; Live Dependency Audit</h3>
+            <span class="model-badge" id="prompt-model">Claude Opus / Gemini Pro (High)</span>
+          </div>
+          <div class="copy-block">
+            <div class="copy-block-head"><span>Prompt</span><button class="btn btn-copy" type="button" id="prompt-copy" data-copy="prompt-text">Copy</button></div>
+            <pre id="prompt-text"><code></code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <p><strong>baremetal.jimsgarage.dev</strong> — an honest field guide to de-frameworking, served as pure static files with 0 MB of dedicated server RAM by <a href="https://jimsgarage.dev">Jim's Garage</a>.</p>
+      <p class="dim">No analytics. No trackers. No frameworks were harmed (or used) in the making of this page.</p>
+    </footer>
+
+  </main>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden>Copied to clipboard</div>
+
+</body>
+</html>

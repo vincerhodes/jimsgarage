@@ -1,6 +1,6 @@
 VPS := jimmy@49.12.71.240
 
-.PHONY: test build build-rust build-jimsgarage build-chinahols deploy-jimsgarage deploy-chinahols deploy-standash deploy-rust
+.PHONY: test build build-rust build-jimsgarage build-chinahols deploy-jimsgarage deploy-chinahols deploy-standash deploy-baremetal deploy-rust
 
 test:
 	cargo test --workspace -q
@@ -25,6 +25,9 @@ deploy-chinahols: build-chinahols
 
 deploy-standash:
 	rsync -az --delete apps/standash/ $(VPS):/home/jimmy/apps/sites/standash/
+
+deploy-baremetal:
+	rsync -az --delete apps/baremetal/ $(VPS):/home/jimmy/apps/sites/baremetal/
 
 deploy-rust:
 	cargo test --workspace -q
