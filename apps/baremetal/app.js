@@ -106,24 +106,129 @@ document.addEventListener('keydown', (e) => {
 });
 $$('.drawer-list a').forEach((a) => a.addEventListener('click', closeDrawer));
 
-/* ---------- TOC scroll-spy ---------- */
-const tocLinks = $$('.toc-link');
-const chapters = tocLinks
-  .map((link) => $(link.getAttribute('href')))
-  .filter(Boolean);
-const spy = new IntersectionObserver(
-  (entries) => {
-    for (const entry of entries) {
-      if (entry.isIntersecting) {
-        tocLinks.forEach((l) =>
-          l.classList.toggle('active', l.getAttribute('href') === '#' + entry.target.id)
-        );
-      }
-    }
+/* ---------- Reading lens switcher + TOC sync ---------- */
+const LENSES = ['standard', 'tinfoil', 'eli5'];
+const STANDARD_SECTIONS = ['#comparator', '#case-study', '#pros-cons', '#how-it-works'];
+const LENS_META = {
+  standard: {
+    toc: [
+      ['#overview', 'Overview'],
+      ['#comparator', 'Stack Comparator'],
+      ['#case-study', 'Live Case Study'],
+      ['#pros-cons', 'Pros & Cons'],
+      ['#scorecard', 'Decision Scorecard'],
+      ['#how-it-works', 'How Migration Works'],
+      ['#agent-kit', 'Agent Kit & Downloads'],
+    ],
+    banner: '',
   },
-  { rootMargin: '-20% 0px -70% 0px' }
-);
-chapters.forEach((c) => spy.observe(c));
+  tinfoil: {
+    toc: [
+      ['#overview', 'Overview'],
+      ['#lens-tinfoil', 'Tinfoil Dossier'],
+      ['#scorecard', 'Decision Scorecard'],
+      ['#agent-kit', 'Agent Kit & Downloads'],
+    ],
+    banner: "Tinfoil Hat Mode engaged. The five exhibits below are 100% real numbers wearing a 100% tinfoil costume — the Engineer's Guide is one click away when you want the straight version.",
+  },
+  eli5: {
+    toc: [
+      ['#overview', 'Overview'],
+      ['#lens-eli5', 'ELI5 Storybook'],
+      ['#scorecard', 'Decision Scorecard'],
+      ['#agent-kit', 'Agent Kit & Downloads'],
+    ],
+    banner: "Explain-Like-I'm-5 Mode: the same researched guide, retold as a story about a circus truck, a pocket lunchbox, and a very strict robot teacher.",
+  },
+};
+
+const modeBanner = $('#mode-banner');
+const modeBannerText = $('#mode-banner-text');
+const tocList = $('.toc-list');
+const drawerList = $('.drawer-list');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+const animateIn = (el) => {
+  if (!el || reducedMotion.matches) return;
+  el.classList.remove('anim-in');
+  void el.offsetWidth;
+  el.classList.add('anim-in');
+};
+
+const rebuildToc = (mode) => {
+  for (const list of [tocList, drawerList]) {
+    if (!list) continue;
+    list.textContent = '';
+    for (const [href, label] of LENS_META[mode].toc) {
+      const li = document.createElement('li');
+      const a = document.createElement('a');
+      a.href = href;
+      a.textContent = label;
+      if (list === tocList) a.className = 'toc-link';
+      else a.addEventListener('click', closeDrawer);
+      li.append(a);
+      list.append(li);
+    }
+  }
+};
+
+let spy;
+const setupSpy = () => {
+  if (spy) spy.disconnect();
+  const targets = $$('.toc-link')
+    .map((link) => $(link.getAttribute('href')))
+    .filter(Boolean);
+  spy = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          $$('.toc-link').forEach((l) =>
+            l.classList.toggle('active', l.getAttribute('href') === '#' + entry.target.id)
+          );
+        }
+      }
+    },
+    { rootMargin: '-20% 0px -70% 0px' }
+  );
+  targets.forEach((t) => spy.observe(t));
+};
+
+const setLens = (mode, { updateUrl = true } = {}) => {
+  if (!LENSES.includes(mode)) mode = 'standard';
+  document.documentElement.dataset.lens = mode;
+  STANDARD_SECTIONS.forEach((sel) => {
+    const s = $(sel);
+    if (s) s.hidden = mode !== 'standard';
+  });
+  $('#lens-tinfoil').hidden = mode !== 'tinfoil';
+  $('#lens-eli5').hidden = mode !== 'eli5';
+  $$('[data-lens-btn]').forEach((b) => {
+    const on = b.dataset.lensBtn === mode;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', String(on));
+  });
+  modeBanner.hidden = mode === 'standard';
+  modeBannerText.textContent = LENS_META[mode].banner;
+  rebuildToc(mode);
+  setupSpy();
+  if (updateUrl) {
+    const url = new URL(window.location.href);
+    if (mode === 'standard') url.searchParams.delete('mode');
+    else url.searchParams.set('mode', mode);
+    history.replaceState(null, '', url);
+  }
+  const shown = mode === 'standard'
+    ? STANDARD_SECTIONS.map((sel) => $(sel))
+    : [$('#lens-' + mode)];
+  shown.forEach((s) => animateIn(s));
+  updateProgress();
+};
+
+$$('[data-lens-btn]').forEach((btn) => {
+  btn.addEventListener('click', () => setLens(btn.dataset.lensBtn));
+});
+
+setLens(new URLSearchParams(window.location.search).get('mode'), { updateUrl: false });
 
 /* ---------- Generic tab groups ---------- */
 const wireTabs = (tabSel, panelSel, dataKey) => {
@@ -137,7 +242,9 @@ const wireTabs = (tabSel, panelSel, dataKey) => {
         t.setAttribute('aria-selected', String(on));
       });
       panels.forEach((p) => {
-        p.hidden = p.dataset[dataKey] !== tab.dataset[dataKey === 'panel' ? 'tab' : 'kit'];
+        const hide = p.dataset[dataKey] !== tab.dataset[dataKey === 'panel' ? 'tab' : 'kit'];
+        p.hidden = hide;
+        if (!hide) animateIn(p);
       });
     });
   });
@@ -155,6 +262,7 @@ filterBtns.forEach((btn) => {
     pcCards.forEach((card) => {
       card.classList.toggle('pc-hidden', f !== 'all' && card.dataset.cat !== f);
     });
+    animateIn($('.pc-grid'));
   });
 });
 

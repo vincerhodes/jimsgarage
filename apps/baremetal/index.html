@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="light" data-lens="standard">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -23,6 +23,20 @@
       <a class="back-link" href="https://jimsgarage.dev">&larr; jimsgarage.dev</a>
     </div>
     <div class="header-actions">
+      <div class="header-lens" role="group" aria-label="Reading lens">
+        <button class="lens-btn lens-btn-standard" type="button" data-lens-btn="standard" aria-pressed="true" title="Engineer's Guide">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/></svg>
+          <span>Guide</span>
+        </button>
+        <button class="lens-btn lens-btn-tinfoil" type="button" data-lens-btn="tinfoil" aria-pressed="false" title="Put Tinfoil Hat On">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2.5 20h19L12 3z"/><path d="M8.2 14h7.6M10 10.5h4"/></svg>
+          <span>Tinfoil</span>
+        </button>
+        <button class="lens-btn lens-btn-eli5" type="button" data-lens-btn="eli5" aria-pressed="false" title="Explain Like I'm 5">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14a4.5 4.5 0 0 0 7 0"/><path d="M9 9.5h.01M15 9.5h.01"/></svg>
+          <span>ELI5</span>
+        </button>
+      </div>
       <button id="footprint-btn" class="ram-pill" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="footprint-popover">
         <span class="ram-dot" aria-hidden="true"></span>0 MB Server RAM
       </button>
@@ -64,6 +78,21 @@
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
     </button>
   </div>
+  <div class="drawer-lens" role="group" aria-label="Reading lens">
+    <span class="drawer-lens-title">Reading Lens</span>
+    <button class="lens-btn lens-btn-standard" type="button" data-lens-btn="standard" aria-pressed="true">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/></svg>
+      <span>Engineer's Guide</span>
+    </button>
+    <button class="lens-btn lens-btn-tinfoil" type="button" data-lens-btn="tinfoil" aria-pressed="false">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2.5 20h19L12 3z"/><path d="M8.2 14h7.6M10 10.5h4"/></svg>
+      <span>Put Tinfoil Hat On</span>
+    </button>
+    <button class="lens-btn lens-btn-eli5" type="button" data-lens-btn="eli5" aria-pressed="false">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14a4.5 4.5 0 0 0 7 0"/><path d="M9 9.5h.01M15 9.5h.01"/></svg>
+      <span>Explain Like I'm 5</span>
+    </button>
+  </div>
   <ul class="drawer-list">
     <li><a href="#overview">Overview</a></li>
     <li><a href="#comparator">Stack Comparator</a></li>
@@ -97,6 +126,29 @@
       <p class="lede">Across indie hackers, solo founders, and small engineering teams, a quiet reverse-migration is underway: away from Next.js, React, Node, and Python framework stacks — and toward <strong>Rust + Vanilla Web</strong> (or pure static HTML/CSS/JS). This guide explains why, with real numbers from a production server, real CVEs, and — just as importantly — where the hype stops and the trade-offs begin.</p>
       <p>The short version: modern frameworks solved real problems in 2016. But browsers grew up, and in 2025&ndash;2026 the frameworks' costs — megabytes of hydration JavaScript, gigabytes of server RAM, thousand-package dependency trees, quarterly API churn, and a steady drumbeat of critical CVEs — now outweigh the benefits for a huge class of apps: content sites, CRUD tools, dashboards, and SaaS products that are not Figma. Meanwhile, AI coding agents have changed the math on "hand-written" code: an agent paired with the Rust compiler's deterministic diagnostics writes and verifies vanilla code faster than it can navigate forty layers of framework abstraction.</p>
       <p>This site itself is the demo: it is a hand-built static page, served by Caddy's <code>file_server</code>, using <strong>0 MB</strong> of dedicated server RAM. Click the pill in the header to measure its real footprint in your browser, right now.</p>
+
+      <div class="lens-switch">
+        <p class="lens-switch-title">Pick Your Reading Lens</p>
+        <div class="lens-switch-btns" role="group" aria-label="Reading lens">
+          <button class="lens-btn lens-btn-standard" type="button" data-lens-btn="standard" aria-pressed="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/></svg>
+            <span>Engineer's Guide</span>
+          </button>
+          <button class="lens-btn lens-btn-tinfoil" type="button" data-lens-btn="tinfoil" aria-pressed="false">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2.5 20h19L12 3z"/><path d="M8.2 14h7.6M10 10.5h4"/></svg>
+            <span>Put Tinfoil Hat On</span>
+          </button>
+          <button class="lens-btn lens-btn-eli5" type="button" data-lens-btn="eli5" aria-pressed="false">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14a4.5 4.5 0 0 0 7 0"/><path d="M9 9.5h.01M15 9.5h.01"/></svg>
+            <span>Explain Like I'm 5</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="mode-banner" class="mode-banner" hidden>
+        <span id="mode-banner-text"></span>
+        <button class="btn btn-ghost" type="button" data-lens-btn="standard">Return to Engineer's Guide</button>
+      </div>
 
       <div class="metric-strip">
         <div class="metric-card">
@@ -399,6 +451,206 @@
           <span class="pc-tag">Myth busted</span>
           <h3>"Tailwind requires Node at runtime"</h3>
           <p>The standalone <code>@tailwindcss/cli</code> compiles your stylesheet at <em>build time</em>. Ship the resulting static CSS with zero Node anywhere — the compiler is a build tool, not a runtime dependency.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="lens-tinfoil" class="chapter" hidden>
+      <p class="eyebrow">Alternate Lens &middot; Made for Matt</p>
+      <p class="stamp">CLASSIFIED DOSSIER // TINFOIL HAT ENGAGED</p>
+      <h2>Follow the RAM: A Conspiracy in Five Exhibits</h2>
+      <p class="section-intro">The hat is on. Everything below is technically true — every number cross-checks against the Engineer's Guide — we just connect the dots with the red yarn THEY hoped you'd never buy. (The yarn was on sale. Big Yarn probably knows why.)</p>
+      <button class="btn btn-ghost hat-btn" type="button" data-lens-btn="standard">Take Off Tinfoil Hat</button>
+
+      <div class="lens-board">
+        <svg viewBox="0 0 920 480" role="img" aria-label="Red-string conspiracy board: Big Cloud connected by red string to 1.4 GB Next.js RAM, 1,200 node_modules, router rewrites, 10x AI token burn, CVE-2025-55182 React2Shell, and the antidote — a 1.78 MiB Rust binary">
+          <rect x="4" y="4" width="912" height="472" rx="14" fill="#a9825a"/>
+          <rect x="12" y="12" width="896" height="456" rx="10" fill="none" stroke="#8a6a44" stroke-width="3"/>
+          <path d="M145 42 Q302 66 460 42 Q617 66 775 42 L775 202 Q617 226 460 202 Q302 226 145 202 Q250 300 460 358" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+          <g>
+            <rect x="40" y="36" width="210" height="88" rx="6" fill="#fffbeb" stroke="#d8c08e" stroke-width="1.5" transform="rotate(-1.5 145 80)"/>
+            <text x="145" y="76" text-anchor="middle" font-family="ui-monospace, monospace" font-size="15" font-weight="700" fill="#292524">BIG CLOUD</text>
+            <text x="145" y="98" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#57534e">your RAM bill&#8217;s best friend</text>
+          </g>
+          <g>
+            <rect x="355" y="36" width="210" height="88" rx="6" fill="#fffbeb" stroke="#d8c08e" stroke-width="1.5" transform="rotate(1.5 460 80)"/>
+            <text x="460" y="76" text-anchor="middle" font-family="ui-monospace, monospace" font-size="15" font-weight="700" fill="#292524">1.4 GB NEXT.JS RAM</text>
+            <text x="460" y="98" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#57534e">to serve five pages</text>
+          </g>
+          <g>
+            <rect x="670" y="36" width="210" height="88" rx="6" fill="#fffbeb" stroke="#d8c08e" stroke-width="1.5" transform="rotate(-1 775 80)"/>
+            <text x="775" y="76" text-anchor="middle" font-family="ui-monospace, monospace" font-size="15" font-weight="700" fill="#292524">1,200 NODE_MODULES</text>
+            <text x="775" y="98" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#57534e">a town of strangers</text>
+          </g>
+          <g>
+            <rect x="670" y="196" width="210" height="88" rx="6" fill="#fffbeb" stroke="#d8c08e" stroke-width="1.5" transform="rotate(1.5 775 240)"/>
+            <text x="775" y="236" text-anchor="middle" font-family="ui-monospace, monospace" font-size="15" font-weight="700" fill="#292524">ROUTER REWRITES</text>
+            <text x="775" y="258" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#57534e">every 11 months, sharp</text>
+          </g>
+          <g>
+            <rect x="355" y="196" width="210" height="88" rx="6" fill="#fffbeb" stroke="#d8c08e" stroke-width="1.5" transform="rotate(-1.5 460 240)"/>
+            <text x="460" y="236" text-anchor="middle" font-family="ui-monospace, monospace" font-size="15" font-weight="700" fill="#292524">10&#215; AI TOKEN BURN</text>
+            <text x="460" y="258" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#57534e">guessing last year&#8217;s API</text>
+          </g>
+          <g>
+            <rect x="40" y="196" width="210" height="88" rx="6" fill="#fffbeb" stroke="#d8c08e" stroke-width="1.5" transform="rotate(1 145 240)"/>
+            <text x="145" y="236" text-anchor="middle" font-family="ui-monospace, monospace" font-size="15" font-weight="700" fill="#292524">CVE-2025-55182</text>
+            <text x="145" y="258" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#57534e">REACT2SHELL &#183; CVSS 10.0</text>
+          </g>
+          <g>
+            <rect x="280" y="352" width="360" height="92" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+            <text x="460" y="392" text-anchor="middle" font-family="ui-monospace, monospace" font-size="15" font-weight="700" fill="#14532d">THE ANTIDOTE</text>
+            <text x="460" y="414" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#166534">1.78 MiB RUST BINARY &#183; 0 MB STATIC SITES</text>
+          </g>
+          <g fill="#dc2626" stroke="#7f1d1d" stroke-width="1.5">
+            <circle cx="145" cy="42" r="6"/>
+            <circle cx="460" cy="42" r="6"/>
+            <circle cx="775" cy="42" r="6"/>
+            <circle cx="775" cy="202" r="6"/>
+            <circle cx="460" cy="202" r="6"/>
+            <circle cx="145" cy="202" r="6"/>
+            <circle cx="460" cy="358" r="6"/>
+          </g>
+        </svg>
+      </div>
+
+      <div class="dossier-grid">
+        <article class="dossier-card">
+          <p class="exhibit-tag">EXHIBIT A // EFFICIENCY</p>
+          <h3>Follow the RAM Bill</h3>
+          <p>Ask yourself: who <em>wins</em> when a five-page site burns 1.4 GB of RAM and drags a 10-container Supabase entourage behind it like tin cans on a wedding car? <strong>Big Cloud.</strong> Every idle gigabyte is a bigger VPS, a managed-database upsell, another line item on the invoice. Meanwhile, on the very real <code>apps-1</code> box, one unassuming binary — <code>apps-jimsgarage-apps-1</code> — runs three full dynamic apps (<code>crema</code>, <code>pantry</code>, <code>wesplit</code>) in <strong>1.78 MiB</strong>, and every static site (including this dossier) runs in <strong>0 MB</strong>. Coincidence? The <code>docker stats</code> receipts say no.</p>
+        </article>
+        <article class="dossier-card">
+          <p class="exhibit-tag">EXHIBIT B // BLOAT &amp; SUPPLY CHAIN</p>
+          <h3>The 1,200-Package Trojan Horse</h3>
+          <p>Every <code>npm install</code> invites a small town of strangers into your server — 1,200+ transitive packages, each maintained by someone you've never met, any one of whom can have a very bad day. The receipts: <strong>CVE-2025-29927</strong> (CVSS 9.1) — flash a forged <code>x-middleware-subrequest</code> header, a counterfeit VIP pass, and Next.js middleware waves you straight past auth. <strong>CVE-2025-55182</strong> ("React2Shell", CVSS 10.0) — the framework's own Flight data format <em>was</em> the remote-code-execution hole. And the <em>Shai-Hulud</em> npm worms, self-propagating through compromised maintainer accounts. A ~140-crate <code>Cargo.lock</code> and a 15 MB static binary? Suspiciously few doors. Almost like someone designed it that way.</p>
+        </article>
+        <article class="dossier-card">
+          <p class="exhibit-tag">EXHIBIT C // AI AGENTS</p>
+          <h3>Operation Token Drain</h3>
+          <p>Why do JS frameworks reinvent their router every 11 months? The official story: "developer experience." The tinfoil story: so your AI agent hallucinates last year's syntax and burns <strong>10&times; the tokens</strong> rediscovering which of the four routers this quarter's project even uses. Meanwhile <code>rustc</code> hands the agent exact file-and-line-number receipts and refuses to compile until the code is actually correct — and HTML, CSS, and ES6+ haven't moved the goalposts in years. The compiler is the one witness who never lies, never forgets, and works for free.</p>
+        </article>
+        <article class="dossier-card">
+          <p class="exhibit-tag">EXHIBIT D // HONEST CONS</p>
+          <h3>Wait&hellip; Even "Big Rust" Has Skeletons</h3>
+          <p>THEY don't want you to know the antidote has side effects. <code>rustc</code> compile times will stall you while your laptop fan achieves liftoff (adopt <code>cargo check</code>, <code>lld</code>/<code>mold</code>, and <code>sccache</code> — or suffer). There is no <code>shadcn</code> widget mall; every dropdown is hand-forged. Unguided AI agents spam <code>.clone()</code> like it's a nervous tic and wrap the world in <code>Arc&lt;Mutex&lt;&hellip;&gt;&gt;</code>. The hiring pool is a puddle next to React's ocean. And the #1 trap THEY love most: <strong>Rust's memory safety does NOT stop SQLi, XSS, or broken auth</strong> — leave your own front door unlocked and no compiler on Earth will save you.</p>
+        </article>
+        <article class="dossier-card">
+          <p class="exhibit-tag">EXHIBIT E // EXTRACTION</p>
+          <h3>The Extraction Protocol</h3>
+          <p>When you're ready to leave the framework compound, do NOT touch live prod — that's how they get you. Spin up <code>staging.&lt;domain&gt;</code> under <code>STAGING_SAFE_MODE</code>: cloned database, zero production credentials, Mailpit eating every outbound email. Force Playwright to produce <strong>100% visual and computed-CSS receipts</strong> on desktop and mobile — screenshots or it didn't happen. Flip Caddy in <strong>under 5 seconds</strong>, keep the legacy stack stopped-but-intact for instant rollback, and only burn the boats after a clean soak with owner sign-off. Paranoia, it turns out, is just good opsec.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="lens-eli5" class="chapter" hidden>
+      <p class="eyebrow">Storybook Lens &middot; Reading time: snack-length</p>
+      <h2>Explain Like I'm 5: The Great Lunchbox Story</h2>
+      <p class="section-intro">Once upon a time, people delivered websites with enormous circus trucks. Then some builders discovered a tiny, super-strong lunchbox. This is their story — and it's all true, we promise. (The trucks are real. So is the lunchbox.)</p>
+      <button class="btn btn-ghost hat-btn" type="button" data-lens-btn="standard">Back to the Grown-Up Guide</button>
+
+      <div class="lens-board">
+        <svg viewBox="0 0 920 380" role="img" aria-label="A giant circus truck overflowing with mystery boxes next to a tiny titanium pocket lunchbox">
+          <rect x="4" y="4" width="912" height="372" rx="16" fill="#e0f2fe"/>
+          <circle cx="848" cy="64" r="30" fill="#fde047" stroke="#f59e0b" stroke-width="4"/>
+          <rect x="4" y="280" width="912" height="96" rx="16" fill="#bbf7d0"/>
+          <g font-family="ui-monospace, monospace" font-weight="700" font-size="20" text-anchor="middle">
+            <g transform="rotate(4 200 40)"><rect x="176" y="14" width="48" height="46" rx="4" fill="#fdba74" stroke="#c2410c" stroke-width="2"/><text x="200" y="46" fill="#7c2d12">?</text></g>
+            <g transform="rotate(-7 285 34)"><rect x="261" y="8" width="48" height="46" rx="4" fill="#fca5a5" stroke="#b91c1c" stroke-width="2"/><text x="285" y="40" fill="#7f1d1d">?</text></g>
+            <g transform="rotate(-8 130 92)"><rect x="105" y="66" width="52" height="50" rx="4" fill="#fbbf24" stroke="#b45309" stroke-width="2"/><text x="131" y="100" fill="#78350f">?</text></g>
+            <g transform="rotate(6 190 88)"><rect x="164" y="60" width="52" height="56" rx="4" fill="#f9a8d4" stroke="#be185d" stroke-width="2"/><text x="190" y="98" fill="#831843">?</text></g>
+            <g transform="rotate(-4 250 90)"><rect x="224" y="62" width="54" height="54" rx="4" fill="#93c5fd" stroke="#1d4ed8" stroke-width="2"/><text x="251" y="98" fill="#1e3a8a">?</text></g>
+            <g transform="rotate(10 310 86)"><rect x="284" y="56" width="52" height="58" rx="4" fill="#c4b5fd" stroke="#6d28d9" stroke-width="2"/><text x="310" y="96" fill="#4c1d95">?</text></g>
+            <g transform="rotate(-6 360 94)"><rect x="336" y="70" width="50" height="46" rx="4" fill="#86efac" stroke="#15803d" stroke-width="2"/><text x="361" y="102" fill="#14532d">?</text></g>
+          </g>
+          <rect x="90" y="118" width="310" height="122" rx="10" fill="#dc2626"/>
+          <rect x="90" y="146" width="310" height="16" fill="#fecaca"/>
+          <rect x="90" y="188" width="310" height="16" fill="#fecaca"/>
+          <rect x="400" y="150" width="96" height="90" rx="12" fill="#b91c1c"/>
+          <rect x="414" y="162" width="52" height="32" rx="6" fill="#bfdbfe"/>
+          <g fill="#1f2937">
+            <circle cx="150" cy="252" r="26"/>
+            <circle cx="248" cy="252" r="26"/>
+            <circle cx="346" cy="252" r="26"/>
+            <circle cx="448" cy="252" r="26"/>
+          </g>
+          <g fill="#9ca3af">
+            <circle cx="150" cy="252" r="10"/>
+            <circle cx="248" cy="252" r="10"/>
+            <circle cx="346" cy="252" r="10"/>
+            <circle cx="448" cy="252" r="10"/>
+          </g>
+          <circle cx="572" cy="170" r="32" fill="#fde047" stroke="#f59e0b" stroke-width="4"/>
+          <text x="572" y="179" text-anchor="middle" font-family="ui-monospace, monospace" font-size="22" font-weight="700" fill="#92400e">VS</text>
+          <g stroke="#38bdf8" stroke-width="5" stroke-linecap="round">
+            <line x1="618" y1="220" x2="648" y2="220"/>
+            <line x1="606" y1="244" x2="648" y2="244"/>
+            <line x1="618" y1="268" x2="648" y2="268"/>
+          </g>
+          <path d="M690 208 Q725 168 760 208" fill="none" stroke="#64748b" stroke-width="7" stroke-linecap="round"/>
+          <rect x="660" y="206" width="160" height="76" rx="16" fill="#cbd5e1" stroke="#64748b" stroke-width="3"/>
+          <line x1="660" y1="234" x2="820" y2="234" stroke="#64748b" stroke-width="3"/>
+          <rect x="712" y="228" width="26" height="14" rx="4" fill="#94a3b8" stroke="#64748b" stroke-width="2"/>
+          <g stroke="#f59e0b" stroke-width="4" stroke-linecap="round">
+            <path d="M846 200v20M836 210h20"/>
+            <path d="M640 160v16M632 168h16"/>
+          </g>
+          <g font-family="ui-monospace, monospace" font-weight="700" text-anchor="middle">
+            <text x="270" y="322" font-size="15" fill="#7f1d1d">BIG FRAMEWORK &#8212; 1,400 MB</text>
+            <text x="270" y="344" font-size="12" fill="#7f1d1d">1,000 mystery boxes for 1 sandwich</text>
+            <text x="725" y="322" font-size="15" fill="#14532d">RUST + VANILLA WEB</text>
+            <text x="725" y="344" font-size="12" fill="#14532d">1.78 MiB &#8212; pocket-sized</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="eli5-grid">
+        <article class="eli5-card">
+          <span class="eli5-num st-1" aria-hidden="true">1</span>
+          <h3>The Circus Truck vs. the Pocket Lunchbox</h3>
+          <p>Imagine you need to bring <strong>one cheese sandwich</strong> to the park. The Big Framework way is a giant circus truck with 1,000 mystery boxes stacked on top — and only ONE of those boxes has your sandwich! The Rust way is a strong little pocket lunchbox. Same sandwich. But the lunchbox isn't dragging a whole circus behind it, so it gets to the park <strong>10&times; faster</strong> — and it never tips over on the highway.</p>
+        </article>
+        <article class="eli5-card">
+          <span class="eli5-num st-2" aria-hidden="true">2</span>
+          <h3>A Tiny Sip of Juice</h3>
+          <p>Every app gets thirsty and drinks computer juice (that's the RAM!). Our three real apps — Crema, Pantry, and WeSplit — all share <strong>one tiny teaspoon</strong>: just 1.78 MiB! Big framework apps drink whole <strong>swimming pools</strong> (that's 1.4 GB!) just to sit there doing nothing. And pages like this one? They drink <strong>0 MB</strong> — not even a drop — because the friendly Caddy robot hands them out straight from the shelf, no kitchen needed.</p>
+        </article>
+        <article class="eli5-card">
+          <span class="eli5-num st-3" aria-hidden="true">3</span>
+          <h3>The Friendly Strict Robot Teacher</h3>
+          <p>AI helpers are like super-fast kids who build LEGO amazingly quickly — but sometimes they <em>guess</em> and get it wrong. With Rust, a friendly-but-strict robot teacher named <code>rustc</code> checks <strong>every single brick</strong> before you show Mum: "That one doesn't click! Fix line 42!" And plain web bricks (HTML, CSS, JavaScript) never change shape overnight — so the AI never shows up with yesterday's instructions for a toy that looks different today.</p>
+        </article>
+        <article class="eli5-card">
+          <span class="eli5-num st-4" aria-hidden="true">4</span>
+          <h3>No Mystery Spiders in Your Sandwich</h3>
+          <p>Every mystery box from a stranger might have a sneaky spider trap inside. The traps even have scary names, like <code>CVE-2025-29927</code> and "React2Shell" — one of them let bad guys walk right past the bouncer! Fewer mystery boxes means fewer spiders. <strong>BUT</strong> — and this is important — even with the safe lunchbox, you still have to lock your own front door: use strong passwords and always check what people type into your forms!</p>
+        </article>
+        <article class="eli5-card">
+          <span class="eli5-num st-5" aria-hidden="true">5</span>
+          <h3>The Superpowers AND the Tricky Parts</h3>
+          <p>Every hero has both! Here's the honest scorecard:</p>
+          <div class="eli5-split">
+            <div class="eli5-col eli5-col-pro">
+              <h4>Superpowers (Pros)</h4>
+              <ul>
+                <li>Sips juice instead of gulping pools — tiny RAM, tiny bills</li>
+                <li>Super fast — 10&times;&ndash;12&times; more visitors at once</li>
+                <li>The robot teacher checks every brick, so AI builds better toys</li>
+                <li>Way fewer spider traps from strangers</li>
+                <li>Still works in 5 years — the bricks never change shape</li>
+              </ul>
+            </div>
+            <div class="eli5-col eli5-col-con">
+              <h4>Tricky Parts (Cons)</h4>
+              <ul>
+                <li>Takes a little longer to bake — compiling is slow, and good things take time</li>
+                <li>No giant pre-built castle kit — every widget is built brick by brick</li>
+                <li>AI sometimes uses way too much glue (that's <code>.clone()</code>!)</li>
+                <li>Fewer grown-ups know these bricks yet</li>
+                <li>If 50 friends build a mega theme park together (like Figma), the big toy kit can still help</li>
+              </ul>
+            </div>
+          </div>
         </article>
       </div>
     </section>
