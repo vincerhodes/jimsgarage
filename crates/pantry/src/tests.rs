@@ -12,7 +12,8 @@ use tower::ServiceExt;
 
 use crate::{
     api::sample_recipe,
-    models::{pantry_from_row, recipe_from_row, user_from_row, RECIPE_COLUMNS},
+    models::{pantry_from_row, recipe_from_row, user_from_row, RecipeData, RECIPE_COLUMNS},
+    openrouter::extract_json_payload,
     router, AppConfig,
 };
 
@@ -57,6 +58,46 @@ fn response_cookie(response: &Response) -> String {
         .next()
         .unwrap()
         .to_owned()
+}
+
+#[test]
+fn extract_json_payload_strips_fences_and_prose() {
+    let raw = extract_json_payload("{\"title\":\"Toast\",\"servings\":1}").unwrap();
+    assert_eq!(raw["title"], "Toast");
+    let fenced = extract_json_payload("```json\n{\"title\":\"Soup\"}\n```").unwrap();
+    assert_eq!(fenced["title"], "Soup");
+    let plain_fence = extract_json_payload("```\n{\"title\":\"Stew\"}\n```").unwrap();
+    assert_eq!(plain_fence["title"], "Stew");
+    let prose = extract_json_payload("Here is your recipe:\n{\"title\":\"Salad\"}\nEnjoy!").unwrap();
+    assert_eq!(prose["title"], "Salad");
+    assert!(extract_json_payload("no json here").is_err());
+}
+
+#[test]
+fn recipe_data_accepts_empty_unit_and_stringified_numbers() {
+    let recipe: RecipeData = serde_json::from_value(json!({
+        "title": "Boiled eggs",
+        "servings": 2,
+        "ingredients": [
+            { "name": "eggs", "quantity": "2", "unit": "" },
+            { "name": "salt", "quantity": 5, "unit": "g" }
+        ],
+        "steps": [
+            { "stepNumber": "1", "instruction": "Boil 2 eggs." }
+        ]
+    }))
+    .unwrap();
+    assert!(recipe.validate());
+    assert_eq!(recipe.ingredients[0].quantity, 2.0);
+    assert_eq!(recipe.ingredients[0].unit, "");
+    assert_eq!(recipe.steps[0].step_number, 1);
+    let without_unit: RecipeData = serde_json::from_value(json!({
+        "title": "Toast",
+        "ingredients": [{ "name": "bread", "quantity": 2 }],
+        "steps": [{ "stepNumber": 1, "instruction": "Toast 2 bread." }]
+    }))
+    .unwrap();
+    assert!(without_unit.validate());
 }
 
 #[tokio::test]
@@ -193,6 +234,22 @@ async fn live_data_and_complete_user_flows() {
     .await;
     assert_eq!(response.status(), StatusCode::OK);
     let mut cookie = response_cookie(&response);
+
+    let response = request(&app, Method::GET, "/", Some(&cookie), None).await;
+    assert_eq!(response.status(), StatusCode::OK);
+    let html = String::from_utf8(
+        to_bytes(response.into_body(), 10 * 1024 * 1024)
+            .await
+            .unwrap()
+            .to_vec(),
+    )
+    .unwrap();
+    assert!(html.contains("class=\"generating-box\""));
+    assert!(html.contains("data-loading"));
+    assert!(html.contains("data-loading-phrase"));
+    assert!(html.contains("data-loading-meta"));
+    assert!(html.contains("role=\"status\""));
+    assert!(html.contains("aria-live=\"polite\""));
 
     let response = request(&app, Method::GET, "/api/pantry", Some(&cookie), None).await;
     assert_eq!(

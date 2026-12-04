@@ -147,7 +147,7 @@ pub(crate) async fn generator(State(state): State<Arc<AppState>>, headers: Heade
         );
     }
     let body = format!(
-        "<h1>Generator</h1><form id=\"generator-form\" class=\"card stack\"><div class=\"mode-row\"><label><input type=\"radio\" name=\"mode\" value=\"ingredients\" checked> Ingredients I have</label><label><input type=\"radio\" name=\"mode\" value=\"idea\"> Recipe for…</label></div><label id=\"ingredients-field\">Ingredients on hand<input class=\"input\" name=\"ingredients\" placeholder=\"chicken, rice, broccoli\"></label><label class=\"check-row\" id=\"use-pantry-field\"><input type=\"checkbox\" name=\"usePantry\" checked> Use my pantry <span id=\"pantry-count\" class=\"muted\"></span></label><label id=\"idea-field\" hidden>Dish idea<input class=\"input\" name=\"idea\" placeholder=\"mushroom risotto\"></label><div class=\"grid three\"><label>Cuisine<input class=\"input\" name=\"cuisine\" placeholder=\"Italian\"></label><label>Max time (min)<input class=\"input\" type=\"number\" name=\"maxTime\" min=\"1\" max=\"600\" placeholder=\"30\"></label><label>Servings<input class=\"input\" type=\"number\" name=\"servings\" min=\"1\" max=\"50\" placeholder=\"2\"></label></div><label id=\"free-text-field\">Anything else? (optional)<textarea class=\"input\" name=\"freeText\" rows=\"2\" placeholder=\"e.g. make it spicy, one-pot only\"></textarea></label><label>Model<select class=\"input\" name=\"model\">{options}</select></label><p class=\"error\" data-error role=\"alert\"></p><button class=\"btn btn-primary\" type=\"submit\">Generate recipe</button><p class=\"muted\" data-loading hidden>Working on your recipe — this can take ~20s.</p></form><section id=\"generated\" class=\"generated\" hidden><div class=\"section-heading\"><h2 data-recipe-title></h2><button id=\"save-recipe\" class=\"btn btn-primary\" type=\"button\">Save recipe</button></div><p class=\"muted\" data-recipe-servings></p><div data-recipe-view></div><p class=\"error\" data-save-error></p></section>"
+        "<h1>Generator</h1><form id=\"generator-form\" class=\"card stack\"><div class=\"mode-row\"><label><input type=\"radio\" name=\"mode\" value=\"ingredients\" checked> Ingredients I have</label><label><input type=\"radio\" name=\"mode\" value=\"idea\"> Recipe for…</label></div><label id=\"ingredients-field\">Ingredients on hand<input class=\"input\" name=\"ingredients\" placeholder=\"chicken, rice, broccoli\"></label><label class=\"check-row\" id=\"use-pantry-field\"><input type=\"checkbox\" name=\"usePantry\" checked> Use my pantry <span id=\"pantry-count\" class=\"muted\"></span></label><label id=\"idea-field\" hidden>Dish idea<input class=\"input\" name=\"idea\" placeholder=\"mushroom risotto\"></label><div class=\"grid three\"><label>Cuisine<input class=\"input\" name=\"cuisine\" placeholder=\"Italian\"></label><label>Max time (min)<input class=\"input\" type=\"number\" name=\"maxTime\" min=\"1\" max=\"600\" placeholder=\"30\"></label><label>Servings<input class=\"input\" type=\"number\" name=\"servings\" min=\"1\" max=\"50\" placeholder=\"2\"></label></div><label id=\"free-text-field\">Anything else? (optional)<textarea class=\"input\" name=\"freeText\" rows=\"2\" placeholder=\"e.g. make it spicy, one-pot only\"></textarea></label><label>Model<select class=\"input\" name=\"model\">{options}</select></label><p class=\"error\" data-error role=\"alert\"></p><button class=\"btn btn-primary\" type=\"submit\">Generate recipe</button><div class=\"generating-box\" data-loading role=\"status\" aria-live=\"polite\" hidden><div class=\"generating-row\"><div class=\"generating-emblem\" aria-hidden=\"true\"><span class=\"generating-pulse\"></span><span class=\"generating-spinner\"></span></div><div class=\"generating-text\"><strong class=\"generating-phrase\" data-loading-phrase>Raiding your pantry…</strong><span class=\"generating-meta\" data-loading-meta></span></div></div><div class=\"generating-bar\" aria-hidden=\"true\"><span></span></div></div></form><section id=\"generated\" class=\"generated\" hidden><div class=\"section-heading\"><h2 data-recipe-title></h2><button id=\"save-recipe\" class=\"btn btn-primary\" type=\"button\">Save recipe</button></div><p class=\"muted\" data-recipe-servings></p><div data-recipe-view></div><p class=\"error\" data-save-error></p></section>"
     );
     html_response(
         StatusCode::OK,
@@ -345,10 +345,13 @@ fn in_pantry(ingredient: &str, pantry: &[String]) -> bool {
 }
 
 fn ingredient_text(ingredient: &Ingredient) -> String {
+    let amount = if ingredient.unit.is_empty() {
+        format!("{}", ingredient.quantity)
+    } else {
+        format!("{} {}", ingredient.quantity, ingredient.unit)
+    };
     format!(
-        "{} {} {}{}",
-        ingredient.quantity,
-        ingredient.unit,
+        "{amount} {}{}",
         ingredient.name,
         ingredient
             .notes

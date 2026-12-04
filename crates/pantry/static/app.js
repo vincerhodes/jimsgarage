@@ -157,7 +157,8 @@ function inPantry(ingredient, pantry) {
 }
 
 function ingredientLabel(ingredient) {
-  return `${ingredient.quantity} ${ingredient.unit} ${ingredient.name}${ingredient.notes ? ` (${ingredient.notes})` : ""}`;
+  const amount = ingredient.unit ? `${ingredient.quantity} ${ingredient.unit}` : `${ingredient.quantity}`;
+  return `${amount} ${ingredient.name}${ingredient.notes ? ` (${ingredient.notes})` : ""}`;
 }
 
 function setupCookGuide(guide) {
@@ -351,13 +352,56 @@ if (generatorForm) {
     if (body.freeText) lines.push(`- Additional request: ${body.freeText}`);
     return lines.join("\n");
   }
+  const loadingPhrases = {
+    ingredients: [
+      "Raiding your pantry…",
+      "Pairing flavours & aromatics…",
+      "Balancing salt, heat & acidity…",
+      "Converting everything to crisp metric weights…",
+      "Writing self-contained cooking steps…",
+      "Timing the stove & prep order…",
+      "Plating up your recipe…",
+    ],
+    idea: [
+      "Studying your dish idea…",
+      "Mapping classic techniques & ratios…",
+      "Selecting ingredients in metric weights…",
+      "Balancing seasoning & texture…",
+      "Writing clear, self-contained steps…",
+      "Final tasting & plating…",
+    ],
+  };
   generatorForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     const button = $("button[type=submit]", generatorForm);
+    const loadingBox = $("[data-loading]", generatorForm);
+    const phraseEl = $("[data-loading-phrase]", generatorForm);
+    const metaEl = $("[data-loading-meta]", generatorForm);
     button.disabled = true;
-    $("[data-loading]", generatorForm).hidden = false;
+    const buttonLabel = button.textContent;
+    button.innerHTML = '<span class="btn-spinner" aria-hidden="true"></span>Generating…';
+    loadingBox.hidden = false;
     formError(generatorForm, "");
     const body = payload();
+    const modelLabel = ($("[name=model]", generatorForm)?.selectedOptions[0]?.textContent || "").split(" — ")[0].trim();
+    const phrases = loadingPhrases[body.mode] || loadingPhrases.ingredients;
+    let phraseIndex = 0;
+    let fadeTimeout = null;
+    const startedAt = Date.now();
+    phraseEl.textContent = phrases[0];
+    phraseEl.classList.remove("phrase-fade");
+    metaEl.textContent = `${modelLabel} · 0s`;
+    const phraseTimer = setInterval(() => {
+      phraseIndex = (phraseIndex + 1) % phrases.length;
+      phraseEl.classList.add("phrase-fade");
+      fadeTimeout = setTimeout(() => {
+        phraseEl.textContent = phrases[phraseIndex];
+        phraseEl.classList.remove("phrase-fade");
+      }, 220);
+    }, 2200);
+    const metaTimer = setInterval(() => {
+      metaEl.textContent = `${modelLabel} · ${Math.floor((Date.now() - startedAt) / 1000)}s`;
+    }, 1000);
     try {
       const recipe = await api("/api/generate", jsonOptions("POST", body));
       generated = { recipe, prompt: promptSummary(body), model: body.model };
@@ -374,6 +418,7 @@ if (generatorForm) {
     } catch (error) {
       const messages = {
         invalid_model_output: "The model returned something we couldn't use. Try again.",
+        openrouter_error: "The AI model had a hiccup — try again or switch models.",
         rate_limited: "Too many requests — give it a rest and try again later.",
         unknown_model: "That model isn't allowed. Pick another one.",
         missing_api_key: "OPENROUTER_API_KEY is not configured on the server.",
@@ -381,8 +426,12 @@ if (generatorForm) {
       };
       formError(generatorForm, messages[error.message] || "Generation failed. Please try again.");
     } finally {
+      clearInterval(phraseTimer);
+      clearInterval(metaTimer);
+      if (fadeTimeout) clearTimeout(fadeTimeout);
       button.disabled = false;
-      $("[data-loading]", generatorForm).hidden = true;
+      button.textContent = buttonLabel;
+      loadingBox.hidden = true;
     }
   });
   $("#save-recipe").addEventListener("click", async () => {

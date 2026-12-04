@@ -74,6 +74,7 @@ struct ChatCompletionResponse {
 #[derive(Deserialize)]
 struct Choice {
     message: Option<Message>,
+    finish_reason: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -139,7 +140,8 @@ pub(crate) async fn call_openrouter(
                 { "role": "user", "content": user_prompt }
             ],
             "response_format": { "type": "json_object" },
-            "max_tokens": 1500
+            "max_tokens": 4096,
+            "reasoning": { "effort": "low" }
         }))
         .send()
         .await
@@ -158,11 +160,44 @@ pub(crate) async fn call_openrouter(
         .json::<ChatCompletionResponse>()
         .await
         .map_err(|error| OpenRouterError::Request(error.to_string()))?;
-    let content = data
+    let choice = data
         .choices
         .and_then(|choices| choices.into_iter().next())
-        .and_then(|choice| choice.message)
+        .ok_or_else(|| OpenRouterError::Request("openrouter_empty_response".to_owned()))?;
+    let truncated = choice.finish_reason.as_deref() == Some("length");
+    let content = choice
+        .message
         .and_then(|message| message.content)
         .ok_or_else(|| OpenRouterError::Request("openrouter_empty_response".to_owned()))?;
-    serde_json::from_str(&content).map_err(|error| OpenRouterError::Request(error.to_string()))
+    extract_json_payload(&content).map_err(|error| {
+        if truncated {
+            OpenRouterError::Request(format!("truncated: {error}"))
+        } else {
+            OpenRouterError::Request(error)
+        }
+    })
+}
+
+pub(crate) fn extract_json_payload(content: &str) -> Result<Value, String> {
+    let text = strip_code_fence(content.trim()).unwrap_or(content.trim());
+    match serde_json::from_str(text) {
+        Ok(value) => Ok(value),
+        Err(error) => {
+            let start = text.find('{');
+            let end = text.rfind('}');
+            if let Some((start, end)) = start.zip(end).filter(|(start, end)| start < end) {
+                if let Ok(value) = serde_json::from_str(&text[start..=end]) {
+                    return Ok(value);
+                }
+            }
+            Err(error.to_string())
+        }
+    }
+}
+
+fn strip_code_fence(text: &str) -> Option<&str> {
+    let body = text.strip_prefix("```")?;
+    let body = body.split_once('\n').map(|(_, rest)| rest).unwrap_or(body);
+    let body = body.strip_suffix("```").unwrap_or(body);
+    Some(body.trim())
 }

@@ -622,6 +622,7 @@ pub(crate) async fn generate(
             return Err(error(StatusCode::INTERNAL_SERVER_ERROR, "missing_api_key"));
         }
         Err(OpenRouterError::Request(detail)) => {
+            tracing::warn!(model = %model, detail = %detail, "pantry openrouter request failed");
             return Err((
                 StatusCode::BAD_GATEWAY,
                 Json(json!({ "error": "openrouter_error", "detail": detail })),
@@ -631,8 +632,11 @@ pub(crate) async fn generate(
     };
     let recipe = serde_json::from_value::<RecipeData>(raw)
         .ok()
-        .filter(RecipeData::validate)
-        .ok_or_else(|| error(StatusCode::BAD_GATEWAY, "invalid_model_output"))?;
+        .filter(RecipeData::validate);
+    let Some(recipe) = recipe else {
+        tracing::warn!(model = %model, "pantry model returned invalid recipe schema");
+        return Err(error(StatusCode::BAD_GATEWAY, "invalid_model_output"));
+    };
     Ok((StatusCode::OK, Json(recipe)).into_response())
 }
 

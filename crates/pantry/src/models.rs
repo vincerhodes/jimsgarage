@@ -43,15 +43,55 @@ pub(crate) struct PantryItem {
 #[derive(Clone, Debug, Deserialize, Serialize)]
 pub(crate) struct Ingredient {
     pub name: String,
+    #[serde(deserialize_with = "deserialize_quantity")]
     pub quantity: f64,
+    #[serde(default)]
     pub unit: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub notes: Option<String>,
 }
 
+fn deserialize_quantity<'de, D>(deserializer: D) -> Result<f64, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    #[derive(Deserialize)]
+    #[serde(untagged)]
+    enum Quantity {
+        Number(f64),
+        String(String),
+    }
+    match Quantity::deserialize(deserializer)? {
+        Quantity::Number(value) => Ok(value),
+        Quantity::String(value) => value
+            .trim()
+            .parse::<f64>()
+            .map_err(serde::de::Error::custom),
+    }
+}
+
+fn deserialize_step_number<'de, D>(deserializer: D) -> Result<i64, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    #[derive(Deserialize)]
+    #[serde(untagged)]
+    enum StepNumber {
+        Number(i64),
+        String(String),
+    }
+    match StepNumber::deserialize(deserializer)? {
+        StepNumber::Number(value) => Ok(value),
+        StepNumber::String(value) => value
+            .trim()
+            .parse::<i64>()
+            .map_err(serde::de::Error::custom),
+    }
+}
+
 #[derive(Clone, Debug, Deserialize, Serialize)]
 pub(crate) struct RecipeStep {
-    #[serde(rename = "stepNumber")]
+    #[serde(rename = "stepNumber", deserialize_with = "deserialize_step_number")]
     pub step_number: i64,
     pub instruction: String,
 }
@@ -74,7 +114,6 @@ impl RecipeData {
                 !ingredient.name.is_empty()
                     && ingredient.quantity.is_finite()
                     && ingredient.quantity > 0.0
-                    && !ingredient.unit.is_empty()
             })
             && !self.steps.is_empty()
             && self
